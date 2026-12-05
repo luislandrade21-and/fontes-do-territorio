@@ -5,3 +5,10 @@
   for = "/data/*"
   [headers.values]
     Cache-Control = "public, max-age=604800"
+
+# Intermediário para a API do SNIT (não aceita pedidos de outros sites)
+[[redirects]]
+  from = "/snit/*"
+  to = "https://snit-sgt.dgterritorio.gov.pt/:splat"
+  status = 200
+  force = true

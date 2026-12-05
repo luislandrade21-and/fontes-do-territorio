@@ -70,14 +70,23 @@
   FT.fonte = function (o) {
     var el = document.createElement("div"); el.className = "fonte"; if (o.id) el.id = o.id;
     var sid = "sobre-" + (++nSobre);
-    el.innerHTML = '<div class="row"><div class="txt"><span class="t"></span><span class="m"></span><div class="vivo-slot"></div></div><div class="acts"></div></div>' +
+    el.innerHTML = '<div class="row"><div class="txt"><span class="t"></span><span class="m"></span><div class="vivo-slot"></div><div class="mais"></div></div><div class="acts"></div></div>' +
       '<div class="sobre" id="' + sid + '" role="note" hidden><span class="kick">O que é</span><span class="st"></span></div>';
     el.querySelector(".t").textContent = o.t;
     el.querySelector(".m").textContent = o.m || "";
     el.querySelector(".st").textContent = o.sobre || "";
+    if (o.tipo) el.dataset.tipo = o.tipo;
+    var mais = el.querySelector(".mais");
+    (o.links || []).forEach(function (l) { var a = document.createElement("a"); a.href = l.h; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.t + " ↗"; mais.appendChild(a); });
+    if (o.api) {
+      var sb = el.querySelector(".sobre"), p = document.createElement("span"); p.className = "qgis";
+      p.innerHTML = 'Para o QGIS (OGC API Features): <button type="button">Copiar ligação</button>';
+      p.querySelector("button").addEventListener("click", function (e) { e.stopPropagation(); var b = e.target; (navigator.clipboard ? navigator.clipboard.writeText(o.api) : Promise.reject()).then(function () { b.textContent = "Copiado"; }, function () { b.textContent = o.api; }); });
+      sb.appendChild(p);
+    }
     var acts = el.querySelector(".acts");
-    if (o.sobre) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost";
+    if (o.sobre || o.api) {
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost sb";
       b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", sid);
       b.innerHTML = I.info + "<span>Saiba mais</span>";
       b.addEventListener("click", function (e) { e.stopPropagation(); var abre = b.getAttribute("aria-expanded") !== "true"; FT.fecharSobre(); if (abre) { b.setAttribute("aria-expanded", "true"); b.lastChild.textContent = "Fechar"; el.querySelector(".sobre").hidden = false; } });
@@ -97,7 +106,7 @@
     return el;
   };
   FT.fecharSobre = function () {
-    document.querySelectorAll('.fonte .btn[aria-expanded="true"]').forEach(function (b) { b.setAttribute("aria-expanded", "false"); b.lastChild.textContent = "Saiba mais"; });
+    document.querySelectorAll('.fonte .btn.sb[aria-expanded="true"]').forEach(function (b) { b.setAttribute("aria-expanded", "false"); b.lastChild.textContent = "Saiba mais"; });
     document.querySelectorAll(".fonte .sobre").forEach(function (s) { s.hidden = true; });
   };
   document.addEventListener("click", function (e) { if (!e.target.closest(".sobre")) FT.fecharSobre(); });

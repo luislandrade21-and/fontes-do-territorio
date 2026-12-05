@@ -9,8 +9,8 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=1">
-<link rel="stylesheet" href="css/mapa.css?v=1">
+<link rel="stylesheet" href="css/site.css?v=3">
+<link rel="stylesheet" href="css/mapa.css?v=3">
 </head>
 <body class="pg-mapa">
 <header class="top full"><div class="topin">
@@ -35,20 +35,22 @@
 <main class="explora">
 <div class="mapa" id="mapa">
 <svg id="svg" viewBox="0 0 469 961" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa do Continente">
-<g id="g-base"></g><g id="g-ctx"></g><g id="g-sub"></g><g id="g-sel"></g>
+<g id="g-img"></g><g id="g-base"></g><g id="g-ctx"></g><g id="g-sub"></g><g id="g-sel"></g>
 </svg>
-<button class="casa" id="casa" type="button" title="Ver o Continente todo">
+<div class="fundo" role="group" aria-label="Fundo do mapa"><button type="button" data-fundo="mapa" aria-pressed="true">Mapa</button><button type="button" data-fundo="sat" aria-pressed="false">Satélite</button></div>
+<div class="zooms"><button class="casa" id="casa" type="button" title="Ver o Continente todo">
 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Continente</button>
+<button class="zb" id="zmais" type="button" aria-label="Aproximar">+</button><button class="zb" id="zmenos" type="button" aria-label="Afastar">−</button></div>
 <div class="tip" id="tip" hidden></div>
-<p class="leg"><span class="sw"></span>Selecionado · Limites CAOP 2025, DGT</p>
+<p class="leg"><span class="sw"></span>Selecionado · Limites CAOP 2025, DGT<span id="leg-fundo"></span></p>
 <p class="carrega" id="carrega">A carregar limites…</p>
 </div>
 <aside class="painel" id="painel" aria-live="polite"></aside>
 </main>
 
-<script src="js/nomes.js?v=1"></script>
-<script src="js/catalogo.js?v=1"></script>
-<script src="js/comum.js?v=1"></script>
-<script src="js/mapa.js?v=1"></script>
+<script src="js/nomes.js?v=3"></script>
+<script src="js/catalogo.js?v=3"></script>
+<script src="js/comum.js?v=3"></script>
+<script src="js/mapa.js?v=3"></script>
 </body>
 </html>
