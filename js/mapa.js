@@ -3,9 +3,9 @@
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
   var G = null;
-  var st = { nivel: "mun", sel: null, pai: null, fundo: "mapa", filtro: "" };
+  var st = { nivel: "mun", sel: null, pai: null, fundo: "mapa", filtro: "", freg: null };
   var $ = function (id) { return document.getElementById(id); };
-  var svg = $("svg"), gImg = $("g-img"), gBase = $("g-base"), gCtx = $("g-ctx"), gSub = $("g-sub"), gSel = $("g-sel"), painel = $("painel"), tip = $("tip");
+  var svg = $("svg"), gFreg = $("g-freg"), gImg = $("g-img"), gBase = $("g-base"), gCtx = $("g-ctx"), gSub = $("g-sub"), gSel = $("g-sel"), painel = $("painel"), tip = $("tip");
   var X0 = -119191.4075, Y1 = 276083.7674, ESC = 600; // EPSG:3763 → unidades do mapa
   var vb = [0, 0, 469, 961], anim = null;
   var NOME_NIVEL = { mun: "Municípios", n3: "NUTS III", n2: "NUTS II", dist: "Distritos" };
@@ -17,7 +17,7 @@
     n2: "7 regiões NUTS II (divisão de 2024). Cada uma é acompanhada por uma CCDR.",
     dist: "18 distritos. Já não são escala de planeamento, mas ajudam a orientar."
   };
-  var FILTROS = [["", "Tudo"], ["planos", "Planos"], ["uso", "Uso do solo"], ["srup", "Servidões"], ["limites", "Limites e estatística"], ["ambiente", "Ambiente"]];
+  var FILTROS = [["", "Tudo"], ["planos", "Planos"], ["uso", "Uso do solo"], ["srup", "Servidões"], ["limites", "Limites"], ["ambiente", "Ambiente"]];
 
   /* ---------- geometria e vista ---------- */
   var bbCache = {};
@@ -129,7 +129,7 @@
   function site(c) { for (var i = 0; i < MUNS.length; i++) if (MUNS[i][0] === c) return MUNS[i][5]; return null; }
 
   function desenhar() {
-    gBase.innerHTML = ""; gCtx.innerHTML = ""; gSub.innerHTML = ""; gSel.innerHTML = "";
+    gBase.innerHTML = ""; gCtx.innerHTML = ""; gSub.innerHTML = ""; gSel.innerHTML = ""; gFreg.innerHTML = "";
     var t = TIPO_NIVEL[st.nivel];
     var regiao = (st.sel && st.sel.t !== "m") ? st.sel : st.pai;
     gBase.setAttribute("class", (t === "m" ? "" : "regiao") + (regiao ? " atras" : ""));
@@ -147,13 +147,38 @@
       var R = camada(regiao.t).filter(function (r) { return r.n === regiao.k; })[0];
       if (R) gSel.appendChild(caminho(R.p, "reg"));
     }
-    if (st.sel && st.sel.t === "m") { var M = mun(st.sel.k); if (M) gSel.appendChild(caminho(M.p)); }
+    if (st.sel && st.sel.t === "m") { var M = mun(st.sel.k); if (M) gSel.appendChild(caminho(M.p)); desenharFreg(M); }
     document.querySelectorAll(".niveisbar button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.nivel === st.nivel ? "true" : "false"); });
+  }
+
+  /* ---------- freguesias (ficheiro por distrito) ---------- */
+  var fregCache = {};
+  function fregDe(M) {
+    var dd = M.c.slice(0, 2);
+    if (!fregCache[dd]) fregCache[dd] = fetch("data/freg/" + dd + ".json?v=4").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(function (e) { delete fregCache[dd]; throw e; });
+    return fregCache[dd].then(function (L) { return L.filter(function (f) { return f.c.slice(0, 4) === M.c; }); });
+  }
+  function nomeFreg(f) { return f.ns || f.n; }
+  function desenharFreg(M) {
+    var alvo = M.c;
+    fregDe(M).then(function (L) {
+      if (!st.sel || st.sel.k !== alvo) return;
+      gFreg.innerHTML = "";
+      L.forEach(function (f) {
+        var p = caminho(f.p, st.freg === f.c ? "on" : "", nomeFreg(f), function () { marcarFreg(f.c, true); });
+        p.dataset.c = f.c; gFreg.appendChild(p);
+      });
+    }).catch(function () {});
+  }
+  function marcarFreg(c, doMapa) {
+    st.freg = st.freg === c && doMapa ? null : c;
+    gFreg.querySelectorAll("path").forEach(function (p) { p.classList.toggle("on", p.dataset.c === st.freg); });
+    painel.querySelectorAll(".fregs button").forEach(function (b) { var on = b.dataset.c === st.freg; b.setAttribute("aria-pressed", on ? "true" : "false"); if (on && doMapa) b.scrollIntoView({ block: "nearest", behavior: "smooth" }); });
   }
 
   /* ---------- seleção e endereço ---------- */
   function selecionar(sel, pai, semZoom) {
-    st.sel = sel; st.pai = pai;
+    st.sel = sel; st.pai = pai; st.freg = null;
     if (sel && sel.t !== "m") st.nivel = { n3: "n3", n2: "n2", d: "dist" }[sel.t];
     desenhar(); painelRender();
     if (!semZoom) {
@@ -229,6 +254,11 @@
   var slug = function (s) { return FT.norm(s).replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, ""); };
 
   /* ---------- painel: peças ---------- */
+  var IC = {
+    cm: '<svg class="hci" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10 12 4l10 6"/></svg>',
+    ine: '<svg class="hci" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+    tab: '<svg class="hci" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/></svg>'
+  };
   function cabecalho(kick, titulo, cr, fx, texto, volta, links) {
     var h = el("div", { class: "ph" });
     if (volta) { var b = el("button", { class: "volta", type: "button" }); b.textContent = "‹ " + volta.txt; b.addEventListener("click", volta.fn); h.appendChild(b); }
@@ -237,21 +267,29 @@
     if (cr) h.appendChild(el("span", { class: "cr" }, cr));
     if (fx) h.appendChild(el("span", { class: "fx" }, fx));
     if (texto) h.appendChild(el("p", null, texto));
-    if (links && links.length) {
+    if ((links && links.length) || cabecalho.ficha) {
       var d = el("div", { class: "phl" });
-      links.forEach(function (l) { var a = el("a", { href: l.h, target: "_blank", rel: "noopener" }); a.innerHTML = "<span></span>" + FT.I.out; a.firstChild.textContent = l.t; d.appendChild(a); });
+      links = links || [];
+      links.forEach(function (l) { var a = el("a", { class: "hc", href: l.h, target: "_blank", rel: "noopener" }); a.innerHTML = (l.ic || "") + "<span class='hct'><b></b><small></small></span>" + FT.I.out; a.querySelector("b").textContent = l.t; a.querySelector("small").textContent = l.s || ""; d.appendChild(a); });
+      if (cabecalho.ficha) { var fb = el("button", { type: "button", class: "hc hcf" }); fb.innerHTML = IC.tab + "<span class='hct'><b>Ficha completa</b><small>Área e freguesias</small></span>"; fb.addEventListener("click", cabecalho.ficha); d.appendChild(fb); cabecalho.ficha = null; }
       h.appendChild(d);
     }
     return h;
   }
   function barraFiltro(pb) {
-    var d = el("div", { class: "filtro", role: "group", "aria-label": "Mostrar só" });
+    var d = el("div", { class: "filtro", role: "tablist", "aria-label": "Mostrar" });
     FILTROS.forEach(function (f) {
-      var b = el("button", { type: "button", "aria-pressed": st.filtro === f[0] ? "true" : "false" }, f[1]);
-      b.addEventListener("click", function () { st.filtro = f[0]; d.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); }); aplicarFiltro(); });
+      var b = el("button", { type: "button", role: "tab", "aria-selected": st.filtro === f[0] ? "true" : "false" });
+      b.dataset.f = f[0]; b.innerHTML = "<span></span><small></small>"; b.firstChild.textContent = f[1];
+      b.addEventListener("click", function () { st.filtro = f[0]; d.querySelectorAll("button").forEach(function (x) { x.setAttribute("aria-selected", x === b ? "true" : "false"); }); aplicarFiltro(); var g = painel.querySelector(".grp[data-tipo]:not([hidden])"); if (g && f[0]) painel.scrollTop = Math.max(0, d.offsetTop - 0); });
       d.appendChild(b);
     });
     pb.appendChild(d);
+  }
+  function contar() {
+    var n = {}, tot = 0;
+    painel.querySelectorAll(".grp[data-tipo]").forEach(function (g) { var k = g.dataset.tipo, c = +(g.dataset.n || g.querySelectorAll(".fonte").length); n[k] = (n[k] || 0) + c; tot += c; });
+    painel.querySelectorAll(".filtro button").forEach(function (b) { var v = b.dataset.f ? n[b.dataset.f] : tot; b.querySelector("small").textContent = v == null ? "" : v; });
   }
   function aplicarFiltro() { painel.querySelectorAll(".grp[data-tipo]").forEach(function (g) { g.hidden = g.dataset.vazio === "1" || (!!st.filtro && g.dataset.tipo !== st.filtro); }); }
   function grupo(pb, titulo, tipo, sub) {
@@ -280,7 +318,7 @@
     var area = ms.reduce(function (a, m) { return a + m.a; }, 0);
     var cr = s.t === "n3" ? "Continente · " + ms[0].n2 : "Continente";
     var txt = s.t === "d" ? "O distrito já não é escala de planeamento. Para os planos, abre um dos municípios." : s.t === "n2" ? "Acompanhada pela " + (CCDR[s.k] ? CCDR[s.k].nome : "CCDR") + "." : "Os municípios desta sub-região formam uma " + (/Metropolitana|Grande Lisboa|Península/.test(s.k) ? "área metropolitana" : "comunidade intermunicipal") + ".";
-    var links = s.t === "n2" && CCDR[s.k] ? [{ t: "Site da " + CCDR[s.k].nome, h: CCDR[s.k].url }] : null;
+    var links = s.t === "n2" && CCDR[s.k] ? [{ t: CCDR[s.k].nome, s: CCDR[s.k].url.replace(/^https?:\/\/(www\.)?/, ""), h: CCDR[s.k].url, ic: IC.cm }] : null;
     painel.appendChild(cabecalho(ROT[s.t], s.k, cr, ms.length + " municípios · " + Math.round(area).toLocaleString("pt-PT") + " km²", txt, null, links));
     var pb = el("div", { class: "pb" });
     var sm = el("section", { class: "grp" }); sm.appendChild(el("h2", null, "Municípios (" + ms.length + ") · clica para abrir"));
@@ -330,55 +368,98 @@
     if (/^[A-Z0-9 \-–]+$/.test(n.replace(/[ÁÀÂÃÉÊÍÓÔÕÚÇ]/g, "A"))) n = FT.titulo(n);
     return n.replace(/^(POAAP|PAAP|POC|POOC|PEAP|POAP|PROT|PROF|PGRH|PGRI|RN2000|PIOT|PRGP|MP) - /, "");
   }
-  function linhaIGT(p, M) {
+  function dinamica(p) {
     var dyn = (p.listDynamic || []).slice().sort(function (a, b) { return String(b.pubDate).localeCompare(String(a.pubDate)); });
-    var ult = dyn[0] || {}, base = dyn.filter(function (d) { return /REVIS|1.ª PUBLICA|1ª PUBLICA/i.test(d.condition || ""); })[0] || dyn[dyn.length - 1] || {};
-    var f = el("div", { class: "fonte igt" });
-    f.innerHTML = '<div class="row"><div class="txt"><span class="t"><span class="badge"></span><span class="nm"></span></span><span class="m"></span><div class="docs"></div></div><div class="acts"></div></div><div class="sobre" role="note" hidden><span class="kick">O que é</span><span class="st"></span></div><div class="extra" hidden></div>';
-    f.querySelector(".badge").textContent = p.type;
-    f.querySelector(".nm").textContent = nomeIGT(p, M);
-    f.querySelector(".m").textContent = (base.condition ? FT.titulo(base.condition) + " · " : "") + (base.pubDR || "") + (base.pubDate ? " · " + dataPT(base.pubDate) : "") + (dyn.length > 1 ? " · " + dyn.length + " publicações" : "");
-    f.querySelector(".st").textContent = SOBRE_IGT[p.type] || "Instrumento de gestão territorial em vigor.";
-    var docs = f.querySelector(".docs");
-    if (base.dinLink) docs.innerHTML += pdfLink(base.dinLink, (/PDM|PU|PP/.test(p.type) ? "Regulamento e plantas · " : "Diploma · ") + (base.pubDR || "PDF"));
-    if (ult.dinLink && ult !== base) docs.innerHTML += pdfLink(ult.dinLink, "Última alteração · " + (ult.pubDR || "") + " (" + dataPT(ult.pubDate) + ")");
-    var acts = f.querySelector(".acts"), extra = f.querySelector(".extra");
-    var bS = el("button", { type: "button", class: "btn ghost sb", "aria-expanded": "false" }); bS.innerHTML = FT.I.info + "<span>Saiba mais</span>";
-    bS.addEventListener("click", function (e) { e.stopPropagation(); var abre = bS.getAttribute("aria-expanded") !== "true"; FT.fecharSobre(); if (abre) { bS.setAttribute("aria-expanded", "true"); bS.lastChild.textContent = "Fechar"; f.querySelector(".sobre").hidden = false; } });
-    acts.appendChild(bS);
-    function painelExtra(nome, html) {
-      var b = el("button", { type: "button", class: "btn ghost tog", "aria-expanded": "false" }, nome);
-      b.addEventListener("click", function () {
-        var abre = b.getAttribute("aria-expanded") !== "true";
-        acts.querySelectorAll(".tog").forEach(function (x) { x.setAttribute("aria-expanded", "false"); });
-        if (abre) { extra.innerHTML = html(); extra.hidden = false; b.setAttribute("aria-expanded", "true"); } else extra.hidden = true;
+    var base = dyn.filter(function (d) { return /REVIS|1.ª PUBLICA|1ª PUBLICA/i.test(d.condition || ""); })[0] || dyn[dyn.length - 1] || {};
+    return { dyn: dyn, ult: dyn[0] || {}, base: base };
+  }
+  function docsHTML(p, D) {
+    var h = "";
+    if (D.base.dinLink) h += pdfLink(D.base.dinLink, (/PDM|PU|PP/.test(p.type) ? "Regulamento e plantas · " : "Diploma · ") + (D.base.pubDR || "PDF") + (D.base.pubDate ? " (" + dataPT(D.base.pubDate) + ")" : ""));
+    if (D.ult.dinLink && D.ult !== D.base) h += pdfLink(D.ult.dinLink, "Última alteração · " + (D.ult.pubDR || "") + " (" + dataPT(D.ult.pubDate) + ")");
+    return h;
+  }
+  /* plantas: agrupadas por tipo (ordenamento, condicionantes, outras) e por título, com as folhas juntas */
+  function plantasEl(R) {
+    var grupos = {}, ordem = [];
+    R.forEach(function (r) {
+      var nm = String(r.name || "Planta").replace(/\s+/g, " ").trim(), m = nm.match(/^Planta (?:de |do |da |dos |das )?([^-–]+?)\s*[-–]\s*(.+)$/i);
+      var tipo = /ordenamento|zonamento|implanta|s[ií]ntese/i.test(nm) ? "Ordenamento" : (/condicionant|servid/i.test(nm) || /\b(REN|RAN)\b/.test(nm)) ? "Condicionantes" : "Outras";
+      var tit = m ? m[2] : nm;
+      var k = tipo + "|" + tit;
+      if (!grupos[k]) { grupos[k] = { tipo: tipo, tit: tit, f: [] }; ordem.push(k); }
+      grupos[k].f.push(r.finalImageName);
+    });
+    var tipos = ["Ordenamento", "Condicionantes", "Outras"].filter(function (t) { return ordem.some(function (k) { return grupos[k].tipo === t; }); });
+    var w = el("div", { class: "plantas" });
+    var chips = el("div", { class: "pchips", role: "group", "aria-label": "Tipo de planta" }); w.appendChild(chips);
+    var ul = el("ul", { class: "plist" }); w.appendChild(ul);
+    function mostra(t) {
+      chips.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.t === t ? "true" : "false"); });
+      ul.innerHTML = "";
+      ordem.filter(function (k) { return grupos[k].tipo === t; }).forEach(function (k) {
+        var g = grupos[k], li = el("li"); li.appendChild(el("span", { class: "pt" }, g.tit));
+        var fs = el("span", { class: "pf" });
+        g.f.forEach(function (u, i) { var a = el("a", { href: href(u), target: "_blank", rel: "noopener" }, g.f.length > 1 ? "Folha " + (i + 1) : "Abrir"); fs.appendChild(a); });
+        li.appendChild(fs); ul.appendChild(li);
       });
-      acts.appendChild(b);
     }
+    tipos.forEach(function (t) {
+      var n = ordem.filter(function (k) { return grupos[k].tipo === t; }).length;
+      var b = el("button", { type: "button" }); b.dataset.t = t; b.innerHTML = "<span></span><small></small>"; b.firstChild.textContent = t; b.lastChild.textContent = n;
+      b.addEventListener("click", function () { mostra(t); }); chips.appendChild(b);
+    });
+    if (tipos.length < 2) chips.hidden = true;
+    if (tipos.length) mostra(tipos[0]);
+    return w;
+  }
+  function historicoEl(D) {
+    var d = el("details", { class: "histd" }); d.appendChild(el("summary", null, "Todas as publicações (" + D.dyn.length + ")"));
+    var ol = el("ol", { class: "hist" });
+    ol.innerHTML = D.dyn.map(function (x) { return "<li><span>" + esc(dataPT(x.pubDate)) + "</span>" + esc(FT.titulo(x.condition || "")) + " · " + pdfLink(x.dinLink, x.pubDR || "PDF") + "</li>"; }).join("");
+    d.appendChild(ol); return d;
+  }
+  /* PDM: cartão aberto */
+  function cartaoPDM(p, M) {
+    var D = dinamica(p), f = el("div", { class: "pdm" });
+    var t = el("div", { class: "t" }); t.innerHTML = '<span class="badge">PDM</span><span class="nm"></span>'; t.querySelector(".nm").textContent = "PDM de " + M.n; t.appendChild(FT.info(SOBRE_IGT.PDM, null, "PDM")); f.appendChild(t);
+    f.appendChild(el("p", { class: "m" }, (D.base.condition ? FT.titulo(D.base.condition) + " em " + dataPT(D.base.pubDate) : "") + (D.dyn.length > 1 ? " · " + (D.dyn.length - 1) + " alterações ou correções depois" : "")));
+    var docs = el("div", { class: "docs" }); docs.innerHTML = docsHTML(p, D); f.appendChild(docs);
     var R = (p.listRasters || []).filter(function (r) { return r.finalImageName; });
-    if (R.length) painelExtra("Plantas (" + R.length + ")", function () {
-      return '<div class="plantas">' + R.map(function (r) { return '<a href="' + esc(href(r.finalImageName)) + '" target="_blank" rel="noopener"><img loading="lazy" alt="" src="' + esc(href(r.finalImageName)) + '"><span>' + esc(r.name) + "</span></a>"; }).join("") + "</div>";
-    });
-    if (dyn.length > 1) painelExtra("Histórico (" + dyn.length + ")", function () {
-      return '<ol class="hist">' + dyn.map(function (d) { return "<li><span>" + esc(dataPT(d.pubDate)) + "</span>" + esc(FT.titulo(d.condition || "")) + " · " + pdfLink(d.dinLink, d.pubDR || "PDF") + "</li>"; }).join("") + "</ol>";
-    });
+    if (R.length) { f.appendChild(el("h3", { class: "sub" }, "Plantas do PDM")); f.appendChild(plantasEl(R)); }
+    if (D.dyn.length > 1) f.appendChild(historicoEl(D));
     return f;
+  }
+  /* PU, PP e outros: linha compacta que abre */
+  function linhaPlano(p, M) {
+    var D = dinamica(p), d = el("details", { class: "pl" });
+    var sm = el("summary"); sm.innerHTML = '<span class="badge"></span><span class="nm"></span><span class="yr"></span>';
+    sm.querySelector(".badge").textContent = p.type; sm.querySelector(".nm").textContent = nomeIGT(p, M); sm.querySelector(".yr").textContent = D.ult.pubDate ? new Date(D.ult.pubDate).getFullYear() : "";
+    d.appendChild(sm);
+    var c = el("div", { class: "pld" });
+    var info = el("p", { class: "m" }); info.textContent = (D.base.condition ? FT.titulo(D.base.condition) + " · " : "") + (D.base.pubDR || "") + (D.base.pubDate ? " · " + dataPT(D.base.pubDate) : ""); info.appendChild(FT.info(SOBRE_IGT[p.type] || "Instrumento de gestão territorial em vigor.", null, p.type)); c.appendChild(info);
+    var docs = el("div", { class: "docs" }); docs.innerHTML = docsHTML(p, D); c.appendChild(docs);
+    var R = (p.listRasters || []).filter(function (r) { return r.finalImageName; });
+    d.addEventListener("toggle", function () { if (d.open && R.length && !c.querySelector(".plantas")) { c.insertBefore(plantasEl(R), c.querySelector(".histd")); } }, { once: false });
+    if (D.dyn.length > 1) c.appendChild(historicoEl(D));
+    d.appendChild(c); d.dataset.q = FT.norm(nomeIGT(p, M));
+    return d;
   }
 
   function painelMunicipio(M) {
     var volta = st.pai ? { txt: (ROT[st.pai.t].split(" · ")[0]) + " " + st.pai.k, fn: function () { selecionar(st.pai, null); } } : null;
     var S = site(M.c), links = [];
-    if (S) links.push({ t: "Site da Câmara", h: "https://" + S });
-    links.push({ t: "Ficha estatística INE", h: "https://www.ine.pt/documentos/municipios/" + M.c + "_2025.pdf" });
-    painel.appendChild(cabecalho("Município", M.n, "Continente · " + M.n2 + " · " + M.n3, "Distrito de " + M.d + " · " + M.f + " freguesias · " + M.a.toLocaleString("pt-PT") + " km² · DTMN " + M.c, null, volta, links));
+    if (S) links.push({ t: "Câmara Municipal", s: S.replace(/^www\./, ""), h: "https://" + S, ic: IC.cm });
+    links.push({ t: "Estatística INE", s: "Retrato 2025 · PDF", h: "https://www.ine.pt/documentos/municipios/" + M.c + "_2025.pdf", ic: IC.ine });
+    cabecalho.ficha = function () { abrirFicha(M); };
+    painel.appendChild(cabecalho("Município", M.n, "Continente · " + M.n2 + " · " + M.n3, "Distrito de " + M.d + " · " + M.f + " freguesias · " + fmt(M.ha / 100, 2) + " km² · DTMN " + M.c, null, volta, links));
     var pb = el("div", { class: "pb" }), U = maiusc(M.n), C = CCDR[M.n2], bb = M.b.join(",");
     barraFiltro(pb);
 
     // Planos (SNIT, ao vivo)
-    var lp = grupo(pb, "Planos municipais em vigor", "planos", "Lidos do SNIT, o sistema oficial onde ficam os planos publicados em Diário da República.");
+    var lp = grupo(pb, "Planos e programas em vigor", "planos", "Lidos do SNIT, o sistema oficial onde ficam os planos publicados em Diário da República.");
     var ca = el("div", { class: "carrega-l" }, "A ler os planos no SNIT…"); lp.appendChild(ca);
-    var lo = grupo(pb, "Programas de outras escalas que se aplicam aqui", "planos");
-    lo.parentNode.dataset.vazio = "1"; lo.parentNode.hidden = true;
+    lp.parentNode.dataset.n = "0";
 
     // Uso do solo
     var lu = grupo(pb, "Uso do solo", "uso");
@@ -405,13 +486,22 @@
     var ll = grupo(pb, "Limites e estatística", "limites");
     ll.appendChild(FT.fonte({ t: "Limite do município (CAOP 2025)", m: "DGT · GeoJSON", sobre: sobre("caop-mun"), url: porId("caop-mun").url, acederTxt: "Ficha oficial", api: q("municipios", { f: "json", dtmn: M.c }), baixar: function (b) { baixar("municipios", { dtmn: M.c }, "limite_" + M.c + "_" + slug(M.n), b); } }));
     ll.appendChild(FT.fonte({ t: "Freguesias (CAOP 2025)", m: "DGT · " + M.f + " freguesias · GeoJSON", sobre: sobre("caop-freg"), url: porId("caop-freg").url, acederTxt: "Ficha oficial", api: q("freguesias", { f: "json", municipio: M.n }), baixar: function (b) { baixar("freguesias", { municipio: M.n }, "freguesias_" + M.c + "_" + slug(M.n), b); } }));
+    var sf = el("div", { class: "fregs-w" }); ll.appendChild(sf);
+    fregDe(M).then(function (L) {
+      if (!atual()) return;
+      L = L.slice().sort(function (a, b) { return nomeFreg(a).localeCompare(nomeFreg(b), "pt"); });
+      sf.innerHTML = '<p class="fregs-t">As ' + L.length + ' freguesias · clica para as ver no mapa</p>';
+      var g = el("div", { class: "fregs" });
+      L.forEach(function (f) { var b = el("button", { type: "button", "aria-pressed": "false" }); b.dataset.c = f.c; b.innerHTML = "<span></span><span></span>"; b.firstChild.textContent = nomeFreg(f); b.lastChild.textContent = fmt(f.ha / 100, 1) + " km²"; b.addEventListener("click", function () { marcarFreg(f.c, false); }); g.appendChild(b); });
+      sf.appendChild(g);
+    }).catch(function () {});
     ll.appendChild(FT.fonte({ t: "Subsecções estatísticas BGRI 2021 de " + M.n, m: "INE · Censos 2021 · GeoPackage (ZIP)", sobre: sobre("bgri"), url: "https://mapas.ine.pt/download/filesGPG/2021/municipios/BGRI2021_" + M.c + ".zip", acederTxt: "Descarregar do INE" }));
     ll.appendChild(FT.fonte({ t: "Ficha estatística de " + M.n, m: "INE · 2025 · PDF", sobre: sobre("inemun"), url: "https://www.ine.pt/documentos/municipios/" + M.c + "_2025.pdf", acederTxt: "Abrir PDF" }));
 
     var la = grupo(pb, "Ambiente", "ambiente");
     ["sniamb", "icnf"].forEach(function (id) { var c = porId(id); la.appendChild(FT.fonte({ t: c.nome, m: c.entidade + " · " + c.formato, sobre: c.sobre, url: c.url })); });
     pb.appendChild(el("p", { class: "nota" }, "As caixas a verde são lidas ao vivo das fontes oficiais (SNIT e DGT). As descargas vêm da API aberta da DGT. Os recortes da COS usam o retângulo que envolve o município, por isso incluem um pouco dos vizinhos."));
-    painel.appendChild(pb); aplicarFiltro();
+    painel.appendChild(pb); aplicarFiltro(); contar();
 
     var sel = st.sel.k, atual = function () { return st.sel && st.sel.k === sel; };
     // planos do SNIT
@@ -419,16 +509,45 @@
       if (!atual()) return;
       ca.remove();
       arr = (arr || []).filter(function (p) { return p.type !== "PNPOT"; });
-      var munis = arr.filter(function (p) { return ORDEM[p.type]; }).sort(function (a, b) { return ORDEM[a.type] - ORDEM[b.type] || nomeIGT(a, M).localeCompare(nomeIGT(b, M), "pt"); });
-      var outros = arr.filter(function (p) { return !ORDEM[p.type]; }).sort(function (a, b) { return a.type.localeCompare(b.type); });
-      if (!munis.length) lp.appendChild(el("p", { class: "nota" }, "O SNIT não devolveu planos municipais em vigor para este município."));
-      munis.forEach(function (p) { lp.appendChild(linhaIGT(p, M)); });
-      if (outros.length) { lo.parentNode.dataset.vazio = ""; outros.forEach(function (p) { lo.appendChild(linhaIGT(p, M)); }); aplicarFiltro(); }
+      var porData = function (a, b) { return String(dinamica(b).ult.pubDate).localeCompare(String(dinamica(a).ult.pubDate)); };
+      var B = [
+        ["pdm", "PDM", arr.filter(function (p) { return p.type === "PDM"; })],
+        ["pu", "Urbanização", arr.filter(function (p) { return p.type === "PU"; }).sort(porData)],
+        ["pp", "Pormenor", arr.filter(function (p) { return p.type === "PP"; }).sort(porData)],
+        ["mp", "Medidas preventivas", arr.filter(function (p) { return p.type === "MP"; })],
+        ["out", "Outras escalas", arr.filter(function (p) { return !/^(PDM|PU|PP|MP)$/.test(p.type); }).sort(function (a, b) { return a.type.localeCompare(b.type); })]
+      ].filter(function (x) { return x[2].length; });
+      lp.parentNode.dataset.n = arr.length; contar();
+      if (!B.length) { lp.appendChild(el("p", { class: "nota" }, "O SNIT não devolveu planos em vigor para este município.")); return; }
+      var seg = el("div", { class: "seg", role: "tablist", "aria-label": "Tipo de plano" }); lp.appendChild(seg);
+      var cx = el("div", { class: "segc" }); lp.appendChild(cx);
+      function abre(k) {
+        seg.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-selected", b.dataset.k === k ? "true" : "false"); });
+        cx.innerHTML = "";
+        var x = B.filter(function (y) { return y[0] === k; })[0];
+        if (k === "pdm") { x[2].forEach(function (p) { cx.appendChild(cartaoPDM(p, M)); }); return; }
+        var lista = el("div", { class: "pls" });
+        x[2].forEach(function (p) { lista.appendChild(linhaPlano(p, M)); });
+        if (x[2].length > 6) {
+          var inp = el("input", { type: "search", class: "plq", placeholder: "Procurar entre " + x[2].length + " planos", "aria-label": "Procurar planos" });
+          inp.addEventListener("input", function () { var v = FT.norm(inp.value.trim()); lista.querySelectorAll(":scope > details.pl").forEach(function (d) { d.hidden = !!v && d.dataset.q.indexOf(v) < 0; }); });
+          cx.appendChild(inp);
+        }
+        cx.appendChild(el("p", { class: "gsub" }, x[2].length + (x[2].length === 1 ? " plano" : " planos") + (k === "out" ? " de âmbito nacional, regional ou setorial que também se aplicam aqui" : ", do mais recente para o mais antigo") + ". Clica para abrir."));
+        cx.appendChild(lista);
+      }
+      B.forEach(function (x) {
+        var b = el("button", { type: "button", role: "tab" }); b.dataset.k = x[0];
+        b.innerHTML = "<span></span><small></small>"; b.firstChild.textContent = x[1]; b.lastChild.textContent = x[2].length;
+        b.addEventListener("click", function () { abre(x[0]); }); seg.appendChild(b);
+      });
+      abre(B[0][0]);
     }).catch(function () {
       if (!atual()) return;
       ca.remove();
       lp.appendChild(FT.fonte({ t: "PDM, PU e PP de " + M.n, m: "DGT · SNIT", sobre: SOBRE_IGT.PDM, url: porId("snit").url, acederTxt: "Abrir no SNIT" }));
       vivo(lp.lastChild, "Não foi possível ler o SNIT agora. No SNIT, escolhe a região e o município " + esc(M.n) + ".", 1);
+      lp.parentNode.dataset.n = "1"; contar();
     });
     // CRUS ao vivo
     getJ(q("crus", { f: "json", dtcc: M.c, limit: 1, skipGeometry: "true" })).then(function (j) {
@@ -466,6 +585,48 @@
       }).catch(function () { if (atual()) vivo(fl[i], "Não foi possível ler a DGT agora.", 1); });
     });
   }
+  /* ---------- ficha completa ---------- */
+  function fmt(n, d) { return Number(n).toLocaleString("pt-PT", { minimumFractionDigits: d, maximumFractionDigits: d }); }
+  var fichaDados = null;
+  function abrirFicha(M) {
+    var dlg = $("ficha"), b = $("ficha-b"), C = CCDR[M.n2], S = site(M.c);
+    $("ficha-t").textContent = M.n; $("ficha-msg").textContent = "";
+    var ent = /Metropolitana|Grande Lisboa|Península/.test(M.n3) ? "Área Metropolitana " + (/Porto/.test(M.n3) ? "do Porto" : "de Lisboa") : "Comunidade Intermunicipal · " + M.n3;
+    var linhas = [
+      ["Município", M.n], ["Código DTMN", M.c], ["Distrito", M.d], ["NUTS I", "Continente"], ["NUTS II", M.n2], ["NUTS III", M.n3 + " (" + M.n3c + ")"],
+      ["Área oficial", fmt(M.ha, 2) + " ha · " + fmt(M.ha / 100, 2) + " km²"], ["Perímetro", fmt(M.per, 0) + " km"], ["Número de freguesias", String(M.f)],
+      ["Coordenação regional", C ? C.nome : "—"], ["Entidade sub-regional", ent], ["Site da Câmara", S ? S : "—"]
+    ];
+    var h = '<table class="tf"><tbody>' + linhas.map(function (l) { return "<tr><th scope='row'>" + esc(l[0]) + "</th><td>" + esc(l[1]) + "</td></tr>"; }).join("") + "</tbody></table>";
+    h += '<h3>Freguesias</h3><div class="tfw"><table class="tf tfr"><thead><tr><th>Código</th><th>Freguesia</th><th class="n">Área (ha)</th><th class="n">Área (km²)</th><th class="n">% do município</th><th class="n">Perímetro (km)</th></tr></thead><tbody id="ficha-fr"><tr><td colspan="6">A carregar…</td></tr></tbody></table></div>';
+    h += '<p class="nota">Fonte: Carta Administrativa Oficial de Portugal 2025, DGT (CC-BY 4.0). Áreas e perímetros oficiais da CAOP; o desenho do mapa é simplificado.</p>';
+    b.innerHTML = h; fichaDados = { M: M, linhas: linhas, fr: [] };
+    fregDe(M).then(function (L) {
+      fichaDados.fr = L;
+      $("ficha-fr").innerHTML = L.map(function (f) { return "<tr><td class='c'>" + esc(f.c) + "</td><td>" + esc(f.n) + "</td><td class='n'>" + fmt(f.ha, 2) + "</td><td class='n'>" + fmt(f.ha / 100, 2) + "</td><td class='n'>" + fmt(f.ha / M.ha * 100, 1) + "%</td><td class='n'>" + fmt(f.per, 0) + "</td></tr>"; }).join("");
+    }).catch(function () { $("ficha-fr").innerHTML = "<tr><td colspan='6'>Não foi possível carregar as freguesias.</td></tr>"; });
+    if (dlg.showModal) dlg.showModal(); else dlg.setAttribute("open", "");
+  }
+  function fichaTexto(sep) {
+    if (!fichaDados) return "";
+    var q = function (v) { v = String(v); return sep === ";" && /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    var o = fichaDados.linhas.map(function (l) { return q(l[0]) + sep + q(l[1]); });
+    o.push(""); o.push(["Código", "Freguesia", "Área (ha)", "Área (km²)", "% do município", "Perímetro (km)"].join(sep));
+    fichaDados.fr.forEach(function (f) { o.push([f.c, q(f.n), fmt(f.ha, 2), fmt(f.ha / 100, 2), fmt(f.ha / fichaDados.M.ha * 100, 1), fmt(f.per, 0)].join(sep)); });
+    o.push(""); o.push("Fonte" + sep + "CAOP 2025, DGT (CC-BY 4.0)");
+    return o.join("\n");
+  }
+  $("ficha-x").addEventListener("click", function () { $("ficha").close(); });
+  $("ficha").addEventListener("click", function (e) { if (e.target === $("ficha")) $("ficha").close(); });
+  $("ficha-cp").addEventListener("click", function () {
+    var t = fichaTexto("\t");
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { $("ficha-msg").textContent = "Copiado. Cola no Excel ou no Word."; }, function () { $("ficha-msg").textContent = "Não foi possível copiar."; });
+  });
+  $("ficha-csv").addEventListener("click", function () {
+    var blob = new Blob(["\ufeff" + fichaTexto(";")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ficha_" + fichaDados.M.c + "_" + slug(fichaDados.M.n) + ".csv"; document.body.appendChild(a); a.click(); a.remove();
+  });
+
   FT.titulo = function (s) { var low = { de: 1, do: 1, da: 1, dos: 1, das: 1, e: 1, a: 1, o: 1, "à": 1, em: 1, no: 1, na: 1 }; var i = 0; return String(s || "").toLocaleLowerCase("pt-PT").replace(/[^\s\-/()]+/g, function (w) { return (i++ && low[w]) ? w : w.charAt(0).toLocaleUpperCase("pt-PT") + w.slice(1); }); };
 
   /* ---------- eventos ---------- */
@@ -481,7 +642,7 @@
   addEventListener("hashchange", function () { if (G) lerEndereco(); });
   var tRes = null; addEventListener("resize", function () { clearTimeout(tRes); tRes = setTimeout(function () { var c = [vb[0] + vb[2] / 2, vb[1] + vb[3] / 2], asp = aspecto(), w = vb[2], h = w / asp; porVB([c[0] - w / 2, c[1] - h / 2, w, h]); }, 150); });
 
-  fetch("data/caop.json").then(function (r) { return r.json(); }).then(function (g) {
+  fetch("data/caop.json?v=4").then(function (r) { return r.json(); }).then(function (g) {
     G = g; $("carrega").hidden = true; vb = caixa([0, 0, 469, 961], .04); svg.setAttribute("viewBox", vb.join(" ")); lerEndereco();
   }).catch(function () { $("carrega").textContent = "Não foi possível carregar o mapa."; });
 })();

@@ -65,33 +65,43 @@
   FT.I = I;
   var nSobre = 0;
 
+  /* ---------- ícone "o que é" com explicação ao passar o rato ---------- */
+  var nInfo = 0;
+  FT.info = function (texto, api, nome) {
+    var w = document.createElement("span"); w.className = "info";
+    var id = "info-" + (++nInfo);
+    var b = document.createElement("button"); b.type = "button"; b.className = "ib";
+    b.setAttribute("aria-label", "O que é" + (nome ? " " + nome : "") + "?"); b.setAttribute("aria-describedby", id);
+    b.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';
+    var pop = document.createElement("span"); pop.className = "sobre"; pop.id = id; pop.setAttribute("role", "tooltip");
+    pop.innerHTML = '<span class="kick">O que é</span><span class="st"></span>';
+    pop.querySelector(".st").textContent = texto || "";
+    if (api) {
+      var p = document.createElement("span"); p.className = "qgis";
+      p.innerHTML = 'Ligar no QGIS (OGC API): <button type="button">Copiar ligação</button>';
+      p.querySelector("button").addEventListener("click", function (e) { e.stopPropagation(); var bt = e.target; (navigator.clipboard ? navigator.clipboard.writeText(api) : Promise.reject()).then(function () { bt.textContent = "Copiado"; }, function () { bt.textContent = api; }); });
+      pop.appendChild(p);
+    }
+    b.addEventListener("click", function (e) { e.stopPropagation(); var abre = !w.classList.contains("aberto"); FT.fecharSobre(); if (abre) w.classList.add("aberto"); });
+    w.appendChild(b); w.appendChild(pop);
+    return w;
+  };
+  FT.fecharSobre = function () { document.querySelectorAll(".info.aberto").forEach(function (x) { x.classList.remove("aberto"); }); };
+  document.addEventListener("click", function (e) { if (!e.target.closest(".info")) FT.fecharSobre(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { FT.fecharSobre(); if (document.activeElement && document.activeElement.classList.contains("ib")) document.activeElement.blur(); } });
+
   /* ---------- linha de fonte ----------
-     o = { t, m, sobre, url, acederTxt, baixar: function(btn){}, id } */
+     o = { t, m, sobre, url, acederTxt, baixar, id, tipo, links, api } */
   FT.fonte = function (o) {
     var el = document.createElement("div"); el.className = "fonte"; if (o.id) el.id = o.id;
-    var sid = "sobre-" + (++nSobre);
-    el.innerHTML = '<div class="row"><div class="txt"><span class="t"></span><span class="m"></span><div class="vivo-slot"></div><div class="mais"></div></div><div class="acts"></div></div>' +
-      '<div class="sobre" id="' + sid + '" role="note" hidden><span class="kick">O que é</span><span class="st"></span></div>';
-    el.querySelector(".t").textContent = o.t;
+    el.innerHTML = '<div class="row"><div class="txt"><span class="t"><span class="nm"></span></span><span class="m"></span><div class="vivo-slot"></div><div class="mais"></div></div><div class="acts"></div></div>';
+    el.querySelector(".nm").textContent = o.t;
+    if (o.sobre || o.api) el.querySelector(".t").appendChild(FT.info(o.sobre, o.api, o.t));
     el.querySelector(".m").textContent = o.m || "";
-    el.querySelector(".st").textContent = o.sobre || "";
     if (o.tipo) el.dataset.tipo = o.tipo;
     var mais = el.querySelector(".mais");
     (o.links || []).forEach(function (l) { var a = document.createElement("a"); a.href = l.h; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.t + " ↗"; mais.appendChild(a); });
-    if (o.api) {
-      var sb = el.querySelector(".sobre"), p = document.createElement("span"); p.className = "qgis";
-      p.innerHTML = 'Para o QGIS (OGC API Features): <button type="button">Copiar ligação</button>';
-      p.querySelector("button").addEventListener("click", function (e) { e.stopPropagation(); var b = e.target; (navigator.clipboard ? navigator.clipboard.writeText(o.api) : Promise.reject()).then(function () { b.textContent = "Copiado"; }, function () { b.textContent = o.api; }); });
-      sb.appendChild(p);
-    }
     var acts = el.querySelector(".acts");
-    if (o.sobre || o.api) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "btn ghost sb";
-      b.setAttribute("aria-expanded", "false"); b.setAttribute("aria-controls", sid);
-      b.innerHTML = I.info + "<span>Saiba mais</span>";
-      b.addEventListener("click", function (e) { e.stopPropagation(); var abre = b.getAttribute("aria-expanded") !== "true"; FT.fecharSobre(); if (abre) { b.setAttribute("aria-expanded", "true"); b.lastChild.textContent = "Fechar"; el.querySelector(".sobre").hidden = false; } });
-      acts.appendChild(b);
-    }
     if (o.baixar) {
       var d = document.createElement("button"); d.type = "button"; d.className = "btn ghost";
       d.innerHTML = I.down + "<span>Descarregar</span>";
@@ -103,14 +113,9 @@
       a.innerHTML = "<span>" + (o.acederTxt || "Aceder") + "</span>" + I.out;
       acts.appendChild(a);
     }
+    if (!acts.children.length) acts.remove();
     return el;
   };
-  FT.fecharSobre = function () {
-    document.querySelectorAll('.fonte .btn.sb[aria-expanded="true"]').forEach(function (b) { b.setAttribute("aria-expanded", "false"); b.lastChild.textContent = "Saiba mais"; });
-    document.querySelectorAll(".fonte .sobre").forEach(function (s) { s.hidden = true; });
-  };
-  document.addEventListener("click", function (e) { if (!e.target.closest(".sobre")) FT.fecharSobre(); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") FT.fecharSobre(); });
 
   document.addEventListener("DOMContentLoaded", function () {
     document.querySelectorAll(".busca input").forEach(FT.pesquisa);

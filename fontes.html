@@ -3,115 +3,190 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Como se organiza · Fontes do Território</title>
-<meta name="description" content="Os cinco níveis do ordenamento do território em Portugal e todas as fontes oficiais de dados e planos, com explicação e link direto.">
+<title>Fontes por tema · Fontes do Território</title>
+<meta name="description" content="Todas as fontes oficiais de dados geográficos e planos de Portugal continental, organizadas por tema: limites, planos, uso do solo, servidões, água, natureza, riscos, cadastro, estatística e mais.">
 <meta name="theme-color" content="#13292E">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=3">
+<link rel="stylesheet" href="css/site.css?v=7">
 <style>
-.cab{background:var(--dark);color:#fff;padding:36px 0 40px}
-.cab h1{margin:6px 0 10px;font-size:clamp(30px,4.4vw,44px);line-height:1.08;font-weight:700}
-.cab p{margin:0;max-width:720px;color:var(--on-dark);font-size:17px}
-.sec{padding-top:44px}
-.sec>h2{margin:0 0 6px;font-size:26px;font-weight:700}
-.sec>.sub{margin:0 0 18px;color:var(--muted);max-width:760px}
+.cab{background:var(--dark);color:#fff;padding:34px 0 30px}
+.cab h1{margin:6px 0 10px;font-size:clamp(30px,4.4vw,46px);line-height:1.06;font-weight:700}
+.cab p{margin:0 0 20px;max-width:720px;color:var(--on-dark);font-size:17px}
+.cab .fq{position:relative;max-width:640px}
+.cab .fq input{width:100%;height:54px;padding:0 16px 0 46px;font:inherit;font-size:16.5px;border:0;border-radius:8px;color:var(--ink)}
+.cab .fq svg{position:absolute;left:15px;top:50%;transform:translateY(-50%)}
+.temas{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 6px 16px -14px rgba(19,41,46,.5)}
+.temas .wrap{display:flex;flex-direction:column;gap:10px;padding-top:14px;padding-bottom:12px}
+.temas .wrap>*,.f2 .g{min-width:0}
+.tl{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12.5px;color:var(--accent)}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchips button{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 13px;border:1px solid #9FAEAA;border-radius:6px;background:#fff;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.tchips button small{font-family:var(--mono);font-size:11.5px;font-weight:500;color:var(--muted)}
+.tchips button:hover{border-color:var(--dark)}
+.tchips button[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+.tchips button[aria-pressed=true] small{color:var(--kick)}
+.f2{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:13.5px;color:var(--muted)}
+.f2 .g{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.f2 button{height:30px;padding:0 10px;border:1px solid transparent;border-radius:5px;background:none;font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer}
+.f2 button:hover{color:var(--ink);border-color:var(--line)}
+.f2 button[aria-pressed=true]{background:#E3EAE7;color:var(--ink);border-color:#C9D2CF}
+.f2 .conta{margin-left:auto;font-family:var(--mono);font-size:12.5px}
+.tema{padding-top:34px;scroll-margin-top:150px}
+.tema-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--dark)}
+.tema-h h2{margin:0;font-size:22px}
+.tema-h p{margin:0;flex:1 1 300px;color:var(--muted);font-size:15px}
+.tema-h span{font-family:var(--mono);font-size:12.5px;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:8px;padding:16px 16px 14px;background:#fff;border:1px solid var(--line);border-radius:10px;scroll-margin-top:170px}
+.card:target,.card.marca{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,123,108,.18)}
+.card .ent{font-family:var(--mono);font-size:12px;color:var(--accent)}
+.card h3{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0;font-size:16.5px;line-height:1.3}
+.card .meta{font-size:13.5px;color:var(--muted)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font-size:12px;font-weight:600;padding:3px 8px;border-radius:4px;background:#EEF2F0;color:var(--ink)}
+.card .acts{margin-top:auto;padding-top:6px;display:flex;flex-wrap:wrap;gap:8px}
+.vazio{padding:40px 0;color:var(--muted)}
+.esc{padding-top:56px}
+.esc>h2{margin:0 0 6px;font-size:26px}
+.esc>.sub{margin:0 0 18px;color:var(--muted);max-width:760px}
 .escala{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 32px;padding:22px 0;border-top:1px solid var(--line)}
 .escala:last-child{border-bottom:1px solid var(--line)}
 .escala .n{font-family:var(--mono);font-size:13px;color:var(--accent)}
-.escala h3{margin:2px 0 0;font-size:21px}
+.escala h3{margin:2px 0 0;font-size:20px}
 .escala p{margin:0 0 10px;max-width:720px}
 .escala dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 16px;margin:0;font-size:14.5px}
 .escala dt{color:var(--muted)}.escala dd{margin:0}
-.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
-.filtros span{font-size:14px;color:var(--muted);margin-right:4px}
-.chip{height:36px;padding:0 14px;border:1px solid #9FAEAA;border-radius:var(--r);background:#fff;font-size:14px;font-weight:500;cursor:pointer}
-.chip[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
-.fbusca{flex:1 1 260px;max-width:360px;height:40px;padding:0 14px;font:inherit;font-size:15px;border:1px solid #9FAEAA;border-radius:var(--r);background:#fff}
-.conta{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:12px 0 0}
-.fonte:target{background:#EAF2EF}
-@media (max-width:700px){.escala{grid-template-columns:1fr}.escala dl{grid-template-columns:1fr}.escala dt{margin-top:6px}}
+@media (max-width:700px){
+  .tchips{flex-wrap:nowrap;overflow-x:auto;margin:0 -18px;padding:0 18px;scrollbar-width:none}.tchips::-webkit-scrollbar{display:none}
+  .tchips button{flex:none}
+  .temas{position:static;box-shadow:none}
+  .f2{display:grid;grid-template-columns:minmax(0,1fr)}
+  .f2 .g{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.f2 .g::-webkit-scrollbar{display:none}
+  .f2 .g button,.f2 .g span{flex:none}
+  .f2 .conta{margin-left:0}
+  .escala{grid-template-columns:1fr}.escala dl{grid-template-columns:1fr}.escala dt{margin-top:6px}
+  .tema{scroll-margin-top:200px}
+}
 </style>
 </head>
 <body>
 <header class="top"><div class="topin">
 <a class="marca" href="index.html">Fontes do Território <small>Continente</small></a>
-<div class="busca">
-<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5E61" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-<label class="sr" for="q-fontes">Procurar</label>
-<input id="q-fontes" type="search" autocomplete="off" placeholder="Procurar município, região ou dado" role="combobox" aria-expanded="false" aria-controls="q-fontes-l" aria-autocomplete="list">
-<ul class="sug" id="q-fontes-l" role="listbox" hidden></ul>
-</div>
-<nav class="nav" aria-label="Principal"><a href="mapa.html">Mapa</a><a href="fontes.html" aria-current="page">Como se organiza</a></nav>
+<nav class="nav" aria-label="Principal"><a href="mapa.html">Mapa</a><a href="fontes.html" aria-current="page">Fontes por tema</a></nav>
 </div></header>
 
 <main>
 <div class="cab"><div class="wrap">
-<span class="kick on-dark">Guia</span>
-<h1>Como se organiza a informação do território</h1>
-<p>Em Portugal, os planos e os dados geográficos seguem as escalas da administração: do país ao lote. Percebendo quem trata de cada escala, percebe-se onde procurar.</p>
+<span class="kick on-dark">Catálogo</span>
+<h1>Todas as fontes, por tema</h1>
+<p>Os dados geográficos e os planos oficiais de Portugal continental, num só sítio. Escolhe um tema ou procura pelo nome. Cada fonte leva à página oficial.</p>
+<div class="fq">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4B5E61" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<label class="sr" for="fq">Procurar fontes</label>
+<input id="fq" type="search" placeholder="Procurar: REN, COS, freguesias, geologia, cadastro…" autocomplete="off">
+</div>
 </div></div>
 
-<section class="sec wrap" aria-labelledby="h-esc">
-<h2 id="h-esc">Os cinco níveis</h2>
-<p class="sub">De cima para baixo. Cada nível tem de respeitar o de cima: o PDM segue o programa regional, que segue o PNPOT.</p>
-<div id="escalas"></div>
-</section>
-
-<section class="sec wrap" id="catalogo" aria-labelledby="h-cat">
-<h2 id="h-cat">Todas as fontes</h2>
-<p class="sub">As fontes oficiais que este site usa, por tipo. Para ver o recorte de um município, abre-o no <a href="mapa.html">mapa</a>.</p>
-<div class="filtros" role="group" aria-label="Filtrar por escala">
-<span>Escala</span>
-<button class="chip" data-esc="" aria-pressed="true">Todas</button>
-<button class="chip" data-esc="nacional" aria-pressed="false">Nacional</button>
-<button class="chip" data-esc="regional" aria-pressed="false">Regional</button>
-<button class="chip" data-esc="subregional" aria-pressed="false">Sub-regional</button>
-<button class="chip" data-esc="municipal" aria-pressed="false">Municipal</button>
-<label class="sr" for="fq">Filtrar fontes</label>
-<input class="fbusca" id="fq" type="search" placeholder="Filtrar por nome ou palavra">
+<div class="temas"><div class="wrap">
+<span class="tl">Temas</span>
+<div class="tchips" id="tchips" role="group" aria-label="Temas"></div>
+<div class="f2">
+<div class="g" role="group" aria-label="Escala"><span>Escala</span><button data-esc="" aria-pressed="true">Todas</button><button data-esc="nacional" aria-pressed="false">Nacional</button><button data-esc="regional" aria-pressed="false">Regional</button><button data-esc="subregional" aria-pressed="false">Sub-regional</button><button data-esc="municipal" aria-pressed="false">Municipal</button></div>
+<div class="g" role="group" aria-label="Acesso"><span>Acesso</span><button data-ac="" aria-pressed="true">Qualquer</button><button data-ac="descarga" aria-pressed="false">Descarga</button><button data-ac="servico" aria-pressed="false">WMS/WFS</button><button data-ac="api" aria-pressed="false">API</button><button data-ac="pdf" aria-pressed="false">PDF</button></div>
+<span class="conta" id="conta" aria-live="polite"></span>
 </div>
-<p class="conta" id="conta" aria-live="polite"></p>
-<div id="cat"></div>
+</div></div>
+
+<div class="wrap" id="cat"></div>
+
+<section class="wrap esc" id="niveis" aria-labelledby="h-esc">
+<h2 id="h-esc">Como se organiza, por escala</h2>
+<p class="sub">De cima para baixo. Cada nível tem de respeitar o de cima: o PDM segue o programa regional, que segue o PNPOT. Para ver o que existe num sítio concreto, abre-o no <a href="mapa.html">mapa</a>.</p>
+<div id="escalas"></div>
 </section>
 </main>
 
 <footer class="wrap rod">
-<p>Textos explicativos escritos para este site a partir da legislação e das definições públicas. Os links levam sempre à fonte oficial. Projeto de estudo independente, sem ligação às entidades citadas.</p>
+<p>Textos explicativos escritos para este site a partir da legislação e das definições públicas. Os links levam sempre à fonte oficial e foram verificados em dezembro de 2026. Projeto de estudo independente, sem ligação às entidades citadas.</p>
 </footer>
 
-<script src="js/nomes.js?v=3"></script>
-<script src="js/catalogo.js?v=3"></script>
-<script src="js/comum.js?v=3"></script>
+<script src="js/nomes.js?v=7"></script>
+<script src="js/catalogo.js?v=7"></script>
+<script src="js/comum.js?v=7"></script>
 <script>
-(function(){
-  var E=document.getElementById('escalas');
-  ESCALAS.forEach(function(e){
-    var d=document.createElement('div');d.className='escala';d.id='e-'+e.id;
-    d.innerHTML='<div><span class="n"></span><h3></h3></div><div><p></p><dl><dt>Quem</dt><dd></dd><dt>Planos</dt><dd></dd><dt>Dados</dt><dd></dd></dl></div>';
-    d.querySelector('.n').textContent=e.n;d.querySelector('h3').textContent=e.nome;d.querySelector('p').textContent=e.texto;
-    var dd=d.querySelectorAll('dd');dd[0].textContent=e.quem;dd[1].textContent=e.planos;dd[2].textContent=e.dados;E.appendChild(d);
-  });
-  var cat=document.getElementById('cat'),esc='',fq=document.getElementById('fq');
-  function render(){
-    cat.innerHTML='';var q=FT.norm(fq.value.trim()),n=0;
-    Object.keys(TIPOS).forEach(function(t){
-      var its=CATALOGO.filter(function(c){return c.tipo===t&&(!esc||c.escala===esc)&&(!q||FT.norm(c.nome+' '+c.sobre+' '+c.entidade).indexOf(q)>-1)});
-      if(!its.length)return;n+=its.length;
-      var s=document.createElement('section');s.className='grp';s.id='t-'+t;
-      var h=document.createElement('h3');h.textContent=TIPOS[t];s.appendChild(h);
-      var l=document.createElement('div');l.className='lista';
-      its.forEach(function(c){l.appendChild(FT.fonte({id:'f-'+c.id,t:c.nome,m:c.entidade+' · '+c.formato+' · escala '+ESCALAS.filter(function(e){return e.id===c.escala})[0].nome.split(' ·')[0].toLowerCase(),sobre:c.sobre,url:c.url}))});
-      s.appendChild(l);cat.appendChild(s);
+{
+  const st = { tema: "", esc: "", ac: "", q: "" };
+  const nomeEsc = id => (ESCALAS.find(e => e.id === id) || { nome: "" }).nome.split(" ·")[0];
+  const passa = (c, ignoraTema) => (ignoraTema || !st.tema || c.tipo === st.tema) && (!st.esc || c.escala === st.esc) && (!st.ac || (c.acesso || []).includes(st.ac)) &&
+    (!st.q || FT.norm(c.nome + " " + c.sobre + " " + c.entidade + " " + TIPOS[c.tipo]).includes(st.q));
+
+  function chips() {
+    const box = document.getElementById("tchips"); box.innerHTML = "";
+    const todos = CATALOGO.filter(c => passa(c, true));
+    [["", "Todos", todos.length]].concat(Object.keys(TIPOS).map(k => [k, TIPOS[k], todos.filter(c => c.tipo === k).length])).forEach(([k, n, c]) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-pressed", st.tema === k ? "true" : "false");
+      b.innerHTML = "<span></span><small></small>"; b.firstChild.textContent = n; b.lastChild.textContent = c;
+      if (!c && k) b.disabled = true, b.style.opacity = .45;
+      b.addEventListener("click", () => { st.tema = k; history.replaceState(null, "", k ? "#t-" + k : location.pathname); render(); document.getElementById("cat").scrollIntoView({ block: "start" }); window.scrollBy(0, -170); });
+      box.appendChild(b);
     });
-    document.getElementById('conta').textContent=n+(n===1?' fonte':' fontes');
   }
-  document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){esc=b.dataset.esc;document.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render();})});
-  fq.addEventListener('input',render);
-  render();
-  if(location.hash){var t=document.querySelector(location.hash);if(t){t.scrollIntoView();if(t.classList.contains('fonte')){var b=t.querySelector('.btn.ghost');if(b)setTimeout(function(){b.click()},300);}}}
-})();
+  function card(c) {
+    const d = document.createElement("article"); d.className = "card"; d.id = "f-" + c.id;
+    d.innerHTML = '<span class="ent"></span><h3><span class="nm"></span></h3><span class="meta"></span><div class="tags"></div><div class="acts"></div>';
+    d.querySelector(".ent").textContent = c.entidade;
+    d.querySelector(".nm").textContent = c.nome;
+    d.querySelector("h3").appendChild(FT.info(c.sobre, c.api ? API + "/collections/" + c.api + "/items?f=json" : null, c.nome));
+    d.querySelector(".meta").textContent = "Escala " + nomeEsc(c.escala).toLowerCase() + " · " + c.formato;
+    const tg = d.querySelector(".tags"); (c.acesso || []).forEach(a => { const s = document.createElement("span"); s.textContent = ACESSO[a]; tg.appendChild(s); });
+    const a = document.createElement("a"); a.className = "btn go"; a.href = c.url; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = "<span>Aceder</span>" + FT.I.out;
+    d.querySelector(".acts").appendChild(a);
+    return d;
+  }
+  function render() {
+    chips();
+    const cat = document.getElementById("cat"); cat.innerHTML = ""; let n = 0;
+    Object.keys(TIPOS).forEach(k => {
+      const its = CATALOGO.filter(c => c.tipo === k && passa(c));
+      if (!its.length) return; n += its.length;
+      const s = document.createElement("section"); s.className = "tema"; s.id = "t-" + k;
+      s.innerHTML = '<div class="tema-h"><h2></h2><p></p><span></span></div><div class="cards"></div>';
+      s.querySelector("h2").textContent = TIPOS[k]; s.querySelector("p").textContent = TEMA_TXT[k] || ""; s.querySelector(".tema-h span").textContent = its.length + (its.length === 1 ? " fonte" : " fontes");
+      const g = s.querySelector(".cards"); its.forEach(c => g.appendChild(card(c)));
+      cat.appendChild(s);
+    });
+    if (!n) cat.innerHTML = '<p class="vazio">Nenhuma fonte com estes filtros. Experimenta limpar a escala ou o tipo de acesso.</p>';
+    document.getElementById("conta").textContent = n + (n === 1 ? " fonte" : " fontes");
+  }
+  document.querySelectorAll(".f2 button").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.esc != null ? "esc" : "ac"; st[k] = b.dataset[k === "esc" ? "esc" : "ac"];
+    b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); render();
+  }));
+  document.getElementById("fq").addEventListener("input", e => { st.q = FT.norm(e.target.value.trim()); render(); });
+
+  const E = document.getElementById("escalas");
+  ESCALAS.forEach(e => {
+    const d = document.createElement("div"); d.className = "escala"; d.id = "e-" + e.id;
+    d.innerHTML = '<div><span class="n"></span><h3></h3></div><div><p></p><dl><dt>Quem</dt><dd></dd><dt>Planos</dt><dd></dd><dt>Dados</dt><dd></dd></dl></div>';
+    d.querySelector(".n").textContent = e.n; d.querySelector("h3").textContent = e.nome; d.querySelector("p").textContent = e.texto;
+    const dd = d.querySelectorAll("dd"); dd[0].textContent = e.quem; dd[1].textContent = e.planos; dd[2].textContent = e.dados; E.appendChild(d);
+  });
+
+  function porHash() {
+    const h = location.hash.slice(1);
+    if (h.startsWith("t-") && TIPOS[h.slice(2)]) st.tema = h.slice(2);
+    if (h.startsWith("f-")) { st.tema = ""; st.q = ""; st.esc = ""; st.ac = ""; document.getElementById("fq").value = ""; document.querySelectorAll(".f2 button").forEach(x => x.setAttribute("aria-pressed", (x.dataset.esc === "" || x.dataset.ac === "") ? "true" : "false")); }
+    render();
+    if (h.startsWith("f-")) {
+      const t = document.getElementById(h);
+      if (t) { t.classList.add("marca"); setTimeout(() => { t.scrollIntoView({ block: "center" }); const i = t.querySelector(".info"); if (i) i.classList.add("aberto"); }, 200); }
+    } else if (h === "niveis") document.getElementById("niveis").scrollIntoView();
+  }
+  porHash();
+  addEventListener("hashchange", porHash);
+}
 </script>
 </body>
 </html>

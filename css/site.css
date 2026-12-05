@@ -70,9 +70,18 @@ img,svg{max-width:100%}
 .fonte .mais a{font-weight:500}
 .sobre .qgis{display:block;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.2);font-size:13px;color:var(--on-dark)}
 .sobre .qgis button{margin-left:6px;padding:4px 10px;border:1px solid var(--kick);border-radius:5px;background:none;color:var(--kick);font-size:12.5px;cursor:pointer;word-break:break-all}
-.sobre{position:absolute;right:0;top:calc(100% - 10px);z-index:20;width:360px;max-width:100%;background:var(--dark);color:#fff;padding:16px 18px;border-radius:8px;box-shadow:0 12px 32px rgba(19,41,46,.28);font-size:14px;line-height:1.55}
+/* ícone "o que é" */
+.t{display:inline}
+.fonte .t{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+.info{position:relative;display:inline-flex}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-4px 0;padding:0;border:0;border-radius:50%;background:none;color:var(--accent);cursor:help}
+.ib:hover,.info.aberto .ib{background:#E3EFEB}
+.sobre{display:none;position:absolute;left:50%;top:100%;transform:translateX(-50%);z-index:40;width:320px;max-width:min(320px,calc(100vw - 32px));margin-top:8px;background:var(--dark);color:#fff;padding:14px 16px;border-radius:8px;box-shadow:0 12px 32px rgba(19,41,46,.28);font-size:14px;font-weight:400;line-height:1.55;text-align:left}
+.sobre::before{content:"";position:absolute;left:0;right:0;top:-10px;height:10px}
 .sobre .kick{display:block;color:var(--kick);margin-bottom:6px}
-.sobre[hidden]{display:none}
+.sobre .st{display:block}
+@media (hover:hover){.info:hover .sobre{display:block}}
+.info:focus-within .sobre,.info.aberto .sobre{display:block}
 .grp{padding-top:22px}
 .grp>h2,.grp>h3{margin:0 0 8px;font-family:var(--mono);font-size:12.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 
@@ -83,5 +92,5 @@ img,svg{max-width:100%}
 @media (max-width:640px){
   .wrap{padding:0 18px}.topin{padding:12px 18px}
   .nav{margin-left:0;gap:16px;font-size:14px}
-  .sobre{position:static;width:auto;margin:0 0 12px}
+  .sobre{left:auto;right:-8px;transform:none}
 }

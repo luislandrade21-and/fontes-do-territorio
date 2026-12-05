@@ -9,7 +9,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=3">
+<link rel="stylesheet" href="css/site.css?v=7">
 <style>
 .hero{background:var(--dark);color:#fff;padding:8px 0 56px}
 .heroin{display:flex;flex-wrap:wrap;align-items:center;gap:40px}
@@ -50,7 +50,7 @@
 <body>
 <header class="top"><div class="topin">
 <a class="marca" href="index.html">Fontes do Território <small>Continente</small></a>
-<nav class="nav" aria-label="Principal"><a href="mapa.html">Mapa</a><a href="fontes.html">Como se organiza</a><a href="fontes.html#catalogo">Todas as fontes</a></nav>
+<nav class="nav" aria-label="Principal"><a href="mapa.html">Mapa</a><a href="fontes.html">Fontes por tema</a></nav>
 </div></header>
 
 <main>
@@ -73,7 +73,7 @@
 <b>Explorar no mapa</b><span>Clica num município ou numa região e vê os planos e os dados que existem para ele.</span></a>
 <a class="porta" href="fontes.html">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
-<b>Perceber como se organiza</b><span>Que tipos de dados existem, quem os produz e em que escala.</span></a>
+<b>Ver as fontes por tema</b><span>Limites, planos, uso do solo, água, riscos, cadastro… tudo organizado, com link direto.</span></a>
 </div>
 </div>
 </div>
@@ -88,12 +88,12 @@
 <h2 id="h-niveis">Como se organiza: cinco níveis</h2>
 <p class="sub">Cada escala tem quem a acompanha, os seus planos e os seus dados. Do país até ao lote.</p>
 <div class="niveis" id="niveis"></div>
-<p style="margin:16px 0 0"><a href="fontes.html">Ver cada nível em detalhe →</a></p>
+<p style="margin:16px 0 0"><a href="fontes.html#niveis">Ver cada nível em detalhe →</a></p>
 </section>
 
 <section class="sec wrap" aria-labelledby="h-tipos">
-<h2 id="h-tipos">O que vais encontrar</h2>
-<p class="sub">Fontes oficiais, agrupadas por tipo. Cada uma tem uma explicação curta e o link direto.</p>
+<h2 id="h-tipos">Os temas</h2>
+<p class="sub">Fontes oficiais, agrupadas por tema. Cada uma tem uma explicação curta e o link direto.</p>
 <div class="tipos" id="tipos"></div>
 </section>
 </main>
@@ -102,16 +102,16 @@
 <p>Este site não guarda dados: aponta para as fontes oficiais e lê alguns ao vivo da <a href="https://ogcapi.dgterritorio.gov.pt/collections" target="_blank" rel="noopener">OGC API da DGT</a>. Limites administrativos: CAOP 2025, DGT (CC-BY 4.0), simplificados para visualização. Projeto de estudo independente, sem ligação às entidades citadas.</p>
 </footer>
 
-<script src="js/nomes.js?v=3"></script>
-<script src="js/catalogo.js?v=3"></script>
-<script src="js/comum.js?v=3"></script>
+<script src="js/nomes.js?v=7"></script>
+<script src="js/catalogo.js?v=7"></script>
+<script src="js/comum.js?v=7"></script>
 <script>
 (function(){
   var nv=document.getElementById('niveis');
   ESCALAS.forEach(function(e){var d=document.createElement('div');d.className='niv';d.innerHTML='<span class="kick"></span><b></b><span></span>';d.children[0].textContent=e.n+' · '+e.nome;d.children[1].textContent=e.quem;d.children[2].textContent=e.planos+'. '+e.dados+'.';nv.appendChild(d);});
   var tp=document.getElementById('tipos');
   Object.keys(TIPOS).forEach(function(k){var n=CATALOGO.filter(function(c){return c.tipo===k}).length;var a=document.createElement('a');a.className='tipo';a.href='fontes.html#t-'+k;a.innerHTML='<b></b><span></span>';a.firstChild.textContent=TIPOS[k];a.lastChild.textContent=n+(n===1?' fonte':' fontes');tp.appendChild(a);});
-  fetch('data/caop.json').then(function(r){return r.json()}).then(function(g){
+  fetch('data/caop.json?v=4').then(function(r){return r.json()}).then(function(g){
     var svg=document.getElementById('mini'),NS='http://www.w3.org/2000/svg';
     g.n2.forEach(function(r){var a=document.createElementNS(NS,'a');a.setAttribute('href','mapa.html#n2='+encodeURIComponent(r.n));a.setAttribute('aria-label',r.n);
       var p=document.createElementNS(NS,'path');p.setAttribute('d',r.p);var t=document.createElementNS(NS,'title');t.textContent=r.n;p.appendChild(t);a.appendChild(p);svg.appendChild(a);});

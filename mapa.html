@@ -9,8 +9,8 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=3">
-<link rel="stylesheet" href="css/mapa.css?v=3">
+<link rel="stylesheet" href="css/site.css?v=7">
+<link rel="stylesheet" href="css/mapa.css?v=7">
 </head>
 <body class="pg-mapa">
 <header class="top full"><div class="topin">
@@ -21,7 +21,7 @@
 <input id="q-mapa" type="search" autocomplete="off" placeholder="Procurar município, região ou dado" role="combobox" aria-expanded="false" aria-controls="q-mapa-l" aria-autocomplete="list">
 <ul class="sug" id="q-mapa-l" role="listbox" hidden></ul>
 </div>
-<nav class="nav" aria-label="Principal"><a href="mapa.html" aria-current="page">Mapa</a><a href="fontes.html">Como se organiza</a></nav>
+<nav class="nav" aria-label="Principal"><a href="mapa.html" aria-current="page">Mapa</a><a href="fontes.html">Fontes por tema</a></nav>
 </div></header>
 
 <div class="niveisbar" role="tablist" aria-label="Ver o mapa por">
@@ -35,7 +35,7 @@
 <main class="explora">
 <div class="mapa" id="mapa">
 <svg id="svg" viewBox="0 0 469 961" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa do Continente">
-<g id="g-img"></g><g id="g-base"></g><g id="g-ctx"></g><g id="g-sub"></g><g id="g-sel"></g>
+<g id="g-img"></g><g id="g-base"></g><g id="g-ctx"></g><g id="g-sub"></g><g id="g-freg"></g><g id="g-sel"></g>
 </svg>
 <div class="fundo" role="group" aria-label="Fundo do mapa"><button type="button" data-fundo="mapa" aria-pressed="true">Mapa</button><button type="button" data-fundo="sat" aria-pressed="false">Satélite</button></div>
 <div class="zooms"><button class="casa" id="casa" type="button" title="Ver o Continente todo">
@@ -47,10 +47,15 @@
 </div>
 <aside class="painel" id="painel" aria-live="polite"></aside>
 </main>
+<dialog class="ficha" id="ficha" aria-labelledby="ficha-t">
+<div class="fh"><div><span class="kick">Ficha completa · CAOP 2025</span><h2 id="ficha-t"></h2></div><button type="button" class="fx-x" id="ficha-x" aria-label="Fechar">×</button></div>
+<div class="fb" id="ficha-b"></div>
+<div class="ff"><button type="button" class="btn ghost" id="ficha-cp">Copiar tabelas</button><button type="button" class="btn ghost" id="ficha-csv">Descarregar CSV</button><span id="ficha-msg" aria-live="polite"></span></div>
+</dialog>
 
-<script src="js/nomes.js?v=3"></script>
-<script src="js/catalogo.js?v=3"></script>
-<script src="js/comum.js?v=3"></script>
-<script src="js/mapa.js?v=3"></script>
+<script src="js/nomes.js?v=7"></script>
+<script src="js/catalogo.js?v=7"></script>
+<script src="js/comum.js?v=7"></script>
+<script src="js/mapa.js?v=7"></script>
 </body>
 </html>
