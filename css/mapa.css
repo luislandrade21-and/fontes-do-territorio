@@ -1,0 +1,52 @@
+/* Mapa e painel */
+.pg-mapa{display:flex;flex-direction:column;min-height:100vh}
+.niveisbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:0 28px;background:var(--bg);border-bottom:1px solid var(--line)}
+.niveisbar .lbl{font-size:14px;color:var(--muted);margin-right:4px}
+.niveisbar button{height:54px;padding:0 14px;font-size:16px;font-weight:600;background:none;border:0;border-bottom:4px solid transparent;color:var(--muted);cursor:pointer}
+.niveisbar button[aria-selected=true]{border-bottom-color:var(--accent);color:var(--ink)}
+.niveisbar button:hover{color:var(--ink)}
+.explora{flex:1;display:flex;flex-wrap:wrap;min-height:0}
+.mapa{position:relative;flex:999 1 480px;min-width:0;height:calc(100vh - 132px);min-height:540px;background:var(--map-bg);overflow:hidden}
+.mapa svg{width:100%;height:100%;display:block;touch-action:manipulation}
+.mapa path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#g-base path{fill:var(--map-fill);stroke:var(--map-edge);stroke-width:.8px;cursor:pointer;transition:fill .15s}
+#g-base.regiao path{stroke-width:1.6px}
+#g-base path:hover{fill:#F2F6F4}
+#g-base path.on{fill:var(--accent)}
+#g-base.atras path{fill:#DCE3E0;cursor:pointer}
+#g-base.atras path:hover{fill:#EEF3F1}
+#g-ctx path{fill:none;stroke:var(--map-ctx);stroke-width:.5px;pointer-events:none}
+#g-sub path{fill:#C7D6D1;stroke:#FFFFFF;stroke-width:.9px;cursor:pointer;transition:fill .15s}
+#g-sub path:hover{fill:#F2F6F4}
+#g-sub path.on{fill:var(--accent)}
+#g-sel path{fill:none;stroke:var(--dark);stroke-width:2.4px;pointer-events:none}
+.casa{position:absolute;top:16px;right:16px;display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 14px 0 12px;font-size:14px;font-weight:600;color:var(--ink);background:#fff;border:1px solid #9FAEAA;border-radius:8px;box-shadow:0 2px 8px rgba(19,41,46,.12);cursor:pointer}
+.casa:hover{background:#E3EAE7}
+.tip{position:absolute;z-index:5;pointer-events:none;background:var(--dark);color:#fff;font-size:13px;font-weight:600;padding:5px 9px;border-radius:5px;white-space:nowrap;transform:translate(-50%,-130%)}
+.leg{position:absolute;left:18px;bottom:12px;margin:0;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.leg .sw{width:14px;height:14px;background:var(--accent);border-radius:3px}
+.carrega{position:absolute;inset:0;margin:0;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.carrega[hidden]{display:none}
+
+.painel{flex:1 1 520px;min-width:0;max-width:660px;background:var(--panel);height:calc(100vh - 132px);min-height:540px;overflow:auto}
+.ph{background:var(--dark);color:#fff;padding:24px 32px;display:flex;flex-direction:column;gap:6px}
+.ph h1{margin:0;font-size:36px;line-height:1.08;font-weight:700;letter-spacing:-.01em}
+.ph .cr{font-size:15px;color:var(--on-dark)}
+.ph .fx{font-size:13px;color:var(--on-dark);font-family:var(--mono)}
+.ph p{margin:4px 0 0;color:var(--on-dark);font-size:15.5px;line-height:1.55}
+.volta{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;margin-bottom:6px;padding:4px 0;background:none;border:0;color:var(--kick);font-size:14px;font-weight:600;cursor:pointer}
+.volta:hover{text-decoration:underline}
+.pb{padding:4px 32px 36px}
+.muns{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 20px;border-top:1px solid var(--line)}
+.muns button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;background:none;border:0;border-bottom:1px solid var(--line-2);text-align:left;font-size:14.5px;color:var(--ink);cursor:pointer}
+.muns button:hover{color:var(--accent)}
+.muns button span{color:var(--muted)}
+.nota{font-size:13px;color:var(--muted);margin:18px 0 0}
+
+@media (max-width:900px){
+  .mapa{height:62vh;min-height:380px}
+  .painel{height:auto;min-height:0;max-width:none;overflow:visible}
+  .niveisbar{padding:0 12px}.niveisbar button{height:48px;padding:0 10px;font-size:15px}.niveisbar .lbl{display:none}
+  .ph{padding:20px 18px}.ph h1{font-size:30px}.pb{padding:4px 18px 32px}
+  .casa{top:10px;right:10px}
+}

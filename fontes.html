@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Como se organiza · Fontes do Território</title>
+<meta name="description" content="Os cinco níveis do ordenamento do território em Portugal e todas as fontes oficiais de dados e planos, com explicação e link direto.">
+<meta name="theme-color" content="#13292E">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=1">
+<style>
+.cab{background:var(--dark);color:#fff;padding:36px 0 40px}
+.cab h1{margin:6px 0 10px;font-size:clamp(30px,4.4vw,44px);line-height:1.08;font-weight:700}
+.cab p{margin:0;max-width:720px;color:var(--on-dark);font-size:17px}
+.sec{padding-top:44px}
+.sec>h2{margin:0 0 6px;font-size:26px;font-weight:700}
+.sec>.sub{margin:0 0 18px;color:var(--muted);max-width:760px}
+.escala{display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 32px;padding:22px 0;border-top:1px solid var(--line)}
+.escala:last-child{border-bottom:1px solid var(--line)}
+.escala .n{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.escala h3{margin:2px 0 0;font-size:21px}
+.escala p{margin:0 0 10px;max-width:720px}
+.escala dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 16px;margin:0;font-size:14.5px}
+.escala dt{color:var(--muted)}.escala dd{margin:0}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.filtros span{font-size:14px;color:var(--muted);margin-right:4px}
+.chip{height:36px;padding:0 14px;border:1px solid #9FAEAA;border-radius:var(--r);background:#fff;font-size:14px;font-weight:500;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--dark);border-color:var(--dark);color:#fff}
+.fbusca{flex:1 1 260px;max-width:360px;height:40px;padding:0 14px;font:inherit;font-size:15px;border:1px solid #9FAEAA;border-radius:var(--r);background:#fff}
+.conta{font-family:var(--mono);font-size:12.5px;color:var(--muted);margin:12px 0 0}
+.fonte:target{background:#EAF2EF}
+@media (max-width:700px){.escala{grid-template-columns:1fr}.escala dl{grid-template-columns:1fr}.escala dt{margin-top:6px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<a class="marca" href="index.html">Fontes do Território <small>Continente</small></a>
+<div class="busca">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5E61" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<label class="sr" for="q-fontes">Procurar</label>
+<input id="q-fontes" type="search" autocomplete="off" placeholder="Procurar município, região ou dado" role="combobox" aria-expanded="false" aria-controls="q-fontes-l" aria-autocomplete="list">
+<ul class="sug" id="q-fontes-l" role="listbox" hidden></ul>
+</div>
+<nav class="nav" aria-label="Principal"><a href="mapa.html">Mapa</a><a href="fontes.html" aria-current="page">Como se organiza</a></nav>
+</div></header>
+
+<main>
+<div class="cab"><div class="wrap">
+<span class="kick on-dark">Guia</span>
+<h1>Como se organiza a informação do território</h1>
+<p>Em Portugal, os planos e os dados geográficos seguem as escalas da administração: do país ao lote. Percebendo quem trata de cada escala, percebe-se onde procurar.</p>
+</div></div>
+
+<section class="sec wrap" aria-labelledby="h-esc">
+<h2 id="h-esc">Os cinco níveis</h2>
+<p class="sub">De cima para baixo. Cada nível tem de respeitar o de cima: o PDM segue o programa regional, que segue o PNPOT.</p>
+<div id="escalas"></div>
+</section>
+
+<section class="sec wrap" id="catalogo" aria-labelledby="h-cat">
+<h2 id="h-cat">Todas as fontes</h2>
+<p class="sub">As fontes oficiais que este site usa, por tipo. Para ver o recorte de um município, abre-o no <a href="mapa.html">mapa</a>.</p>
+<div class="filtros" role="group" aria-label="Filtrar por escala">
+<span>Escala</span>
+<button class="chip" data-esc="" aria-pressed="true">Todas</button>
+<button class="chip" data-esc="nacional" aria-pressed="false">Nacional</button>
+<button class="chip" data-esc="regional" aria-pressed="false">Regional</button>
+<button class="chip" data-esc="subregional" aria-pressed="false">Sub-regional</button>
+<button class="chip" data-esc="municipal" aria-pressed="false">Municipal</button>
+<label class="sr" for="fq">Filtrar fontes</label>
+<input class="fbusca" id="fq" type="search" placeholder="Filtrar por nome ou palavra">
+</div>
+<p class="conta" id="conta" aria-live="polite"></p>
+<div id="cat"></div>
+</section>
+</main>
+
+<footer class="wrap rod">
+<p>Textos explicativos escritos para este site a partir da legislação e das definições públicas. Os links levam sempre à fonte oficial. Projeto de estudo independente, sem ligação às entidades citadas.</p>
+</footer>
+
+<script src="js/nomes.js?v=1"></script>
+<script src="js/catalogo.js?v=1"></script>
+<script src="js/comum.js?v=1"></script>
+<script>
+(function(){
+  var E=document.getElementById('escalas');
+  ESCALAS.forEach(function(e){
+    var d=document.createElement('div');d.className='escala';d.id='e-'+e.id;
+    d.innerHTML='<div><span class="n"></span><h3></h3></div><div><p></p><dl><dt>Quem</dt><dd></dd><dt>Planos</dt><dd></dd><dt>Dados</dt><dd></dd></dl></div>';
+    d.querySelector('.n').textContent=e.n;d.querySelector('h3').textContent=e.nome;d.querySelector('p').textContent=e.texto;
+    var dd=d.querySelectorAll('dd');dd[0].textContent=e.quem;dd[1].textContent=e.planos;dd[2].textContent=e.dados;E.appendChild(d);
+  });
+  var cat=document.getElementById('cat'),esc='',fq=document.getElementById('fq');
+  function render(){
+    cat.innerHTML='';var q=FT.norm(fq.value.trim()),n=0;
+    Object.keys(TIPOS).forEach(function(t){
+      var its=CATALOGO.filter(function(c){return c.tipo===t&&(!esc||c.escala===esc)&&(!q||FT.norm(c.nome+' '+c.sobre+' '+c.entidade).indexOf(q)>-1)});
+      if(!its.length)return;n+=its.length;
+      var s=document.createElement('section');s.className='grp';s.id='t-'+t;
+      var h=document.createElement('h3');h.textContent=TIPOS[t];s.appendChild(h);
+      var l=document.createElement('div');l.className='lista';
+      its.forEach(function(c){l.appendChild(FT.fonte({id:'f-'+c.id,t:c.nome,m:c.entidade+' · '+c.formato+' · escala '+ESCALAS.filter(function(e){return e.id===c.escala})[0].nome.split(' ·')[0].toLowerCase(),sobre:c.sobre,url:c.url}))});
+      s.appendChild(l);cat.appendChild(s);
+    });
+    document.getElementById('conta').textContent=n+(n===1?' fonte':' fontes');
+  }
+  document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){esc=b.dataset.esc;document.querySelectorAll('.chip').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});render();})});
+  fq.addEventListener('input',render);
+  render();
+  if(location.hash){var t=document.querySelector(location.hash);if(t){t.scrollIntoView();if(t.classList.contains('fonte')){var b=t.querySelector('.btn.ghost');if(b)setTimeout(function(){b.click()},300);}}}
+})();
+</script>
+</body>
+</html>

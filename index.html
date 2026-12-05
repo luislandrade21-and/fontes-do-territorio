@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fontes do Território · dados e planos oficiais de Portugal continental</title>
+<meta name="description" content="Onde encontrar os dados geográficos e os planos oficiais do território, em cada escala: limites, PDM, CRUS, COS, REN, RAN e mais, com link direto para a fonte.">
+<meta name="theme-color" content="#13292E">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=1">
+<style>
+.hero{background:var(--dark);color:#fff;padding:8px 0 56px}
+.heroin{display:flex;flex-wrap:wrap;align-items:center;gap:40px}
+.herot{flex:999 1 600px;min-width:0;display:flex;flex-direction:column;gap:22px}
+.hero h1{margin:0;font-size:clamp(34px,5vw,52px);line-height:1.06;font-weight:700;letter-spacing:-.015em;max-width:780px}
+.hero p.lead{margin:0;font-size:18px;color:var(--on-dark);max-width:640px}
+.col{max-width:760px;display:flex;flex-direction:column;gap:16px}
+.col label{font-size:14px;color:var(--on-dark)}
+.col .busca{flex:none;max-width:none}
+.portas{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.porta{display:flex;flex-direction:column;gap:8px;padding:24px;border-radius:10px;text-decoration:none;color:#fff;border:2px solid rgba(255,255,255,.7)}
+.porta:hover{background:rgba(255,255,255,.1);color:#fff}
+.porta.p1{background:var(--accent);border-color:var(--accent)}
+.porta.p1:hover{background:var(--accent-d);border-color:var(--accent-d)}
+.porta b{font-size:24px;font-weight:700}
+.porta span{font-size:15px;line-height:1.5;color:#E2ECE9}
+.heromap{flex:1 1 260px;max-width:320px;min-width:0}
+.heromap svg{width:100%;height:auto;display:block}
+.heromap path{fill:#24434A;stroke:#557880;stroke-width:1;vector-effect:non-scaling-stroke;cursor:pointer;transition:fill .15s}
+.heromap path:hover,.heromap path:focus{fill:var(--accent);outline:none}
+.heromap p{margin:8px 0 0;font-size:12.5px;color:var(--on-dark);text-align:center}
+.sec{padding-top:48px}
+.sec h2{margin:0 0 6px;font-size:26px;font-weight:700}
+.sec .sub{margin:0 0 20px;color:var(--muted);max-width:720px}
+.niveis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));border-top:3px solid var(--dark)}
+.niv{padding:16px 20px 6px;border-left:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.niv:first-child{border-left:0;padding-left:0}
+.niv b{font-size:16px}
+.niv span{font-size:14px;color:var(--muted);line-height:1.5}
+.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 32px}
+.tipo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.tipo:hover b{text-decoration:underline}
+.tipo b{font-weight:600}
+.tipo span{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+@media (max-width:640px){.niv{border-left:0;padding-left:0;border-bottom:1px solid var(--line)}.hero{padding-bottom:36px}.heromap{max-width:200px;margin:0 auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="topin">
+<a class="marca" href="index.html">Fontes do Território <small>Continente</small></a>
+<nav class="nav" aria-label="Principal"><a href="mapa.html">Mapa</a><a href="fontes.html">Como se organiza</a><a href="fontes.html#catalogo">Todas as fontes</a></nav>
+</div></header>
+
+<main>
+<section class="hero">
+<div class="wrap heroin">
+<div class="herot">
+<span class="kick on-dark">Portugal continental · dados abertos e planos em vigor</span>
+<h1>Os dados e planos oficiais do território, num só sítio.</h1>
+<p class="lead">Escolhe um lugar no mapa e vê o que existe para ele, com link direto para a fonte. Ou começa por perceber que tipos de dados há e em que escala.</p>
+<div class="col">
+<label for="q-inicio">Procura um lugar ou um dado</label>
+<div class="busca big">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4B5E61" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<input id="q-inicio" type="search" autocomplete="off" placeholder="Ex.: Évora, COS, REN, Alentejo" role="combobox" aria-expanded="false" aria-controls="q-inicio-l" aria-autocomplete="list">
+<ul class="sug" id="q-inicio-l" role="listbox" hidden></ul>
+</div>
+<div class="portas">
+<a class="porta p1" href="mapa.html">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg>
+<b>Explorar no mapa</b><span>Clica num município ou numa região e vê os planos e os dados que existem para ele.</span></a>
+<a class="porta" href="fontes.html">
+<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
+<b>Perceber como se organiza</b><span>Que tipos de dados existem, quem os produz e em que escala.</span></a>
+</div>
+</div>
+</div>
+<figure class="heromap" aria-label="Regiões NUTS II do Continente">
+<svg id="mini" viewBox="0 0 469 961" role="group"></svg>
+<p>Clica numa região para a abrir no mapa</p>
+</figure>
+</div>
+</section>
+
+<section class="sec wrap" aria-labelledby="h-niveis">
+<h2 id="h-niveis">Como se organiza: cinco níveis</h2>
+<p class="sub">Cada escala tem quem a acompanha, os seus planos e os seus dados. Do país até ao lote.</p>
+<div class="niveis" id="niveis"></div>
+<p style="margin:16px 0 0"><a href="fontes.html">Ver cada nível em detalhe →</a></p>
+</section>
+
+<section class="sec wrap" aria-labelledby="h-tipos">
+<h2 id="h-tipos">O que vais encontrar</h2>
+<p class="sub">Fontes oficiais, agrupadas por tipo. Cada uma tem uma explicação curta e o link direto.</p>
+<div class="tipos" id="tipos"></div>
+</section>
+</main>
+
+<footer class="wrap rod">
+<p>Este site não guarda dados: aponta para as fontes oficiais e lê alguns ao vivo da <a href="https://ogcapi.dgterritorio.gov.pt/collections" target="_blank" rel="noopener">OGC API da DGT</a>. Limites administrativos: CAOP 2025, DGT (CC-BY 4.0), simplificados para visualização. Projeto de estudo independente, sem ligação às entidades citadas.</p>
+</footer>
+
+<script src="js/nomes.js?v=1"></script>
+<script src="js/catalogo.js?v=1"></script>
+<script src="js/comum.js?v=1"></script>
+<script>
+(function(){
+  var nv=document.getElementById('niveis');
+  ESCALAS.forEach(function(e){var d=document.createElement('div');d.className='niv';d.innerHTML='<span class="kick"></span><b></b><span></span>';d.children[0].textContent=e.n+' · '+e.nome;d.children[1].textContent=e.quem;d.children[2].textContent=e.planos+'. '+e.dados+'.';nv.appendChild(d);});
+  var tp=document.getElementById('tipos');
+  Object.keys(TIPOS).forEach(function(k){var n=CATALOGO.filter(function(c){return c.tipo===k}).length;var a=document.createElement('a');a.className='tipo';a.href='fontes.html#t-'+k;a.innerHTML='<b></b><span></span>';a.firstChild.textContent=TIPOS[k];a.lastChild.textContent=n+(n===1?' fonte':' fontes');tp.appendChild(a);});
+  fetch('data/caop.json').then(function(r){return r.json()}).then(function(g){
+    var svg=document.getElementById('mini'),NS='http://www.w3.org/2000/svg';
+    g.n2.forEach(function(r){var a=document.createElementNS(NS,'a');a.setAttribute('href','mapa.html#n2='+encodeURIComponent(r.n));a.setAttribute('aria-label',r.n);
+      var p=document.createElementNS(NS,'path');p.setAttribute('d',r.p);var t=document.createElementNS(NS,'title');t.textContent=r.n;p.appendChild(t);a.appendChild(p);svg.appendChild(a);});
+  });
+})();
+</script>
+</body>
+</html>
