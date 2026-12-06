@@ -181,6 +181,9 @@
   };
 
   document.addEventListener("DOMContentLoaded", function () {
+    // site irmão no topo: Território Explicado
+    var nv = document.querySelector(".nav");
+    if (nv && !nv.querySelector(".irma")) { var ir = document.createElement("a"); ir.className = "irma"; ir.href = "https://territorioportugal.netlify.app"; ir.target = "_blank"; ir.rel = "noopener"; ir.title = "Site irmão: como funciona o ordenamento do território em Portugal"; ir.innerHTML = "<span>Território Explicado</span> ↗"; nv.appendChild(ir); }
     // aviso e autoria no rodapé de todas as páginas
     var rod = document.querySelector("footer.rod");
     if (rod) {

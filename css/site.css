@@ -117,3 +117,9 @@ img,svg{max-width:100%}
 .rod .autor{margin-top:10px;font-weight:600;color:var(--ink)}
 .pg-ficha .rod{margin-top:24px}
 .pg-ficha footer.rod{padding-left:32px;padding-right:32px}
+/* site irmão: link discreto, separado por uma linha curta */
+.nav .irma{position:relative;margin-left:6px;padding-left:22px;color:var(--kick)!important;font-weight:500}
+.nav .irma::before{content:"";position:absolute;left:0;top:50%;width:1px;height:16px;margin-top:-8px;background:rgba(255,255,255,.3)}
+.nav .irma:hover{border-bottom-color:transparent;text-decoration:underline;text-underline-offset:4px}
+@media (min-width:1000px){.topin .busca{flex:1 1 260px;max-width:420px}.topin{gap:14px 24px}.nav{gap:20px}}
+@media (max-width:760px){.nav .irma{margin-left:0;padding-left:0}.nav .irma::before{display:none}}

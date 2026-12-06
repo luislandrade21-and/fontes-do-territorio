@@ -429,5 +429,6 @@ window.EN = {
 "Material de estudo e de apoio.": "Study and support material.",
 "Este site junta e aponta para as fontes oficiais, mas não substitui a consulta dos documentos em vigor (regulamentos, plantas e diplomas publicados em Diário da República) nem a informação da Câmara Municipal, da CCDR ou de outras entidades competentes. Os dados lidos ao vivo dependem dos serviços de origem e podem estar desatualizados ou indisponíveis.": "This site gathers and points to official sources, but it does not replace the documents in force (regulations, plan maps and acts published in the Diário da República) or the information given by the municipality, the CCDR or other competent bodies. Data read live depend on the source services and may be out of date or unavailable.",
 "Feito por Luis Andrade, arquiteto e urbanista. Informação verificada em dezembro de 2026.": "Made by Luis Andrade, architect and urban planner. Information checked in December 2026.",
-"Material de estudo. Não substitui os documentos oficiais em vigor nem a informação da Câmara Municipal ou da CCDR.": "Study material. It does not replace the official documents in force or the information from the municipality or the CCDR."
+"Material de estudo. Não substitui os documentos oficiais em vigor nem a informação da Câmara Municipal ou da CCDR.": "Study material. It does not replace the official documents in force or the information from the municipality or the CCDR.",
+"Site irmão: como funciona o ordenamento do território em Portugal": "Sister site: how spatial planning works in Portugal"
 };
