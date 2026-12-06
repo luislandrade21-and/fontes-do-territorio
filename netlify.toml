@@ -12,3 +12,10 @@
   to = "https://snit-sgt.dgterritorio.gov.pt/:splat"
   status = 200
   force = true
+
+# Intermediário para a lista de procedimentos do PCGT (planos em curso)
+[[redirects]]
+  from = "/pcgt/*"
+  to = "https://pcgt.dgterritorio.gov.pt/:splat"
+  status = 200
+  force = true

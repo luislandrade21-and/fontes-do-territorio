@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quem gere a informação · Fontes do Território</title>
+<meta name="description" content="Que entidade é responsável por cada tipo de informação territorial em Portugal, e em que site a publica: DGT, CCDR, Câmaras, INE, APA, ICNF e outras.">
+<meta name="theme-color" content="#16262A">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=28">
+<link rel="stylesheet" href="css/v2.css?v=28">
+</head>
+<body class="v2">
+<header class="top full"><div class="topin">
+<a class="marca" href="index.html">Fontes do Território <small>Continente</small></a>
+<div class="busca">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5E61" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<label class="sr" for="q-quem">Procurar</label>
+<input id="q-quem" type="search" autocomplete="off" placeholder="Procurar município, região ou dado" role="combobox" aria-expanded="false" aria-controls="q-quem-l" aria-autocomplete="list">
+<ul class="sug" id="q-quem-l" role="listbox" hidden></ul>
+</div>
+<nav class="nav" aria-label="Principal"><a href="mapa.html">Mapa</a><a href="fontes.html">Fontes por tema</a><a href="quem.html" aria-current="page">Quem gere a informação</a></nav>
+</div></header>
+
+<section class="tc"><div class="in">
+<span class="kick">Para perceber</span>
+<h1><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 21h18M5 21V10M19 21V10M9 21v-6h6v6M2 10 12 4l10 6"/></svg><span>Quem gere a informação</span></h1>
+<p class="lead">Em Portugal a informação sobre o território está repartida por várias entidades. Cada uma é responsável por um tipo de dados e publica-os nos seus próprios sites. Aqui vês quem faz o quê e onde procurar.</p>
+<nav class="indice" id="indice" aria-label="Entidades"></nav>
+</div></section>
+
+<main class="folha">
+<section class="grp2"><h2>As entidades</h2><p>Da mais geral para as mais específicas. Em cada uma: o que gere, em que temas deste site aparece e os sites onde publica.</p>
+<div id="ents"></div></section>
+
+<section class="grp2" style="margin-top:24px"><h2>Para procurar o que não está aqui</h2><p>Catálogos que juntam dados de muitas entidades.</p><div class="frs" id="portais"></div></section>
+
+<details class="esc2" id="niveis">
+<summary><span><b>Como se organiza, por escala</b><span>Do país ao lote: quem faz cada plano e que dados há em cada nível.</span></span></summary>
+<p style="margin:0 0 16px;color:var(--muted);max-width:780px">De cima para baixo. Cada nível tem de respeitar o de cima: o PDM segue o programa regional, que segue o PNPOT.</p>
+<div class="cadeia" id="cadeia"></div>
+</details>
+</main>
+
+<footer class="wrap rod">
+<p>Textos escritos para este site a partir das páginas oficiais de cada entidade, em dezembro de 2026. Projeto de estudo independente, sem ligação às entidades citadas.</p>
+</footer>
+
+<script src="js/nomes.js?v=28"></script>
+<script src="js/catalogo.js?v=28"></script>
+<script src="js/guia.js?v=28"></script>
+<script src="js/comum.js?v=28"></script>
+<script src="js/en.js?v=28"></script>
+<script src="js/i18n.js?v=28"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const curto = k => k === "PC" ? "Património Cultural" : k;
+  ENTIDADES.forEach(e => {
+    const a = document.createElement("a"); a.href = "#" + e.k; a.textContent = curto(e.k); $("indice").appendChild(a);
+    const d = document.createElement("section"); d.className = "ent"; d.id = e.k;
+    d.innerHTML = '<h3></h3><div><p></p><div class="tm"></div><div class="sl"></div></div>';
+    d.querySelector("h3").append(curto(e.k)); const sm = document.createElement("small"); sm.textContent = e.nome; d.querySelector("h3").appendChild(sm);
+    d.querySelector("p").textContent = e.faz;
+    const temas = []; FONTES.forEach(c => { if (entidadesDe(c).includes(e.k) && c.tipo !== "portal" && !temas.includes(c.tipo)) temas.push(c.tipo); });
+    const tm = d.querySelector(".tm");
+    if (e.k === "Câmaras") temas.push("planos");
+    temas.forEach(t => { const b = blocoDe(t); if (!b) return; const x = document.createElement("a"); x.href = "fontes.html#" + b.k + "/" + t; x.innerHTML = FT.icBloco(b.k, 15) + "<span></span>"; x.lastChild.textContent = TIPOS[t]; tm.appendChild(x); });
+    if (!tm.children.length) tm.remove();
+    e.sites.forEach(s => { const a = document.createElement("a"); a.href = s[2]; if (!/^mapa/.test(s[2])) { a.target = "_blank"; a.rel = "noopener"; } a.className = "btn ghost"; a.innerHTML = "<span></span>" + FT.I.out; a.firstChild.textContent = s[0] + (s[1] ? " · " + s[1] : ""); d.querySelector(".sl").appendChild(a); });
+    $("ents").appendChild(d);
+  });
+  FONTES.filter(c => c.tipo === "portal").forEach(c => {
+    const d = document.createElement("article"); d.className = "fr";
+    d.innerHTML = '<div class="fm"><span class="k"></span><h3></h3><p class="oq"></p><dl><dt>Quando usas</dt><dd class="qu"></dd></dl></div><div class="fa"></div>';
+    d.querySelector(".k").textContent = c.ent; d.querySelector("h3").textContent = c.t; d.querySelector(".oq").textContent = c.oq; d.querySelector(".qu").textContent = c.qu;
+    const fa = d.querySelector(".fa"); const a = document.createElement("a"); a.className = "btn go"; a.href = c.url; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = "<span>Aceder</span>" + FT.I.out; fa.appendChild(a); fa.appendChild(FT.rec(c.rec));
+    $("portais").appendChild(d);
+  });
+  ESCALAS.forEach(e => {
+    const d = document.createElement("div"); d.innerHTML = "<i></i><b></b><p></p><small></small>";
+    d.querySelector("i").textContent = e.n; d.querySelector("b").textContent = e.nome.split(" ·")[0]; d.querySelector("p").textContent = e.planos; d.querySelector("small").textContent = e.quem;
+    $("cadeia").appendChild(d);
+  });
+  if (location.hash === "#niveis") $("niveis").open = true;
+}
+</script>
+</body>
+</html>

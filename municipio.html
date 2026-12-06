@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Município · Fontes do Território</title>
+<meta name="description" content="A página de um município: os planos em vigor, as plantas, as condicionantes e os dados oficiais, organizados pelos capítulos de um diagnóstico.">
+<meta name="theme-color" content="#13292E">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css?v=28">
+<link rel="stylesheet" href="css/mapa.css?v=28">
+</head>
+<body class="pg-mapa pg-ficha">
+<header class="top full"><div class="topin">
+<a class="marca" href="index.html">Fontes do Território <small>Continente</small></a>
+<div class="busca">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5E61" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+<label class="sr" for="q-mapa">Procurar</label>
+<input id="q-mapa" type="search" autocomplete="off" placeholder="Procurar município, região ou dado" role="combobox" aria-expanded="false" aria-controls="q-mapa-l" aria-autocomplete="list">
+<ul class="sug" id="q-mapa-l" role="listbox" hidden></ul>
+</div>
+<nav class="nav" aria-label="Principal"><a href="mapa.html" aria-current="page">Mapa</a><a href="fontes.html">Fontes por tema</a><a href="quem.html">Quem gere a informação</a></nav>
+</div></header>
+
+<div class="niveisbar" role="tablist" aria-label="Ver o mapa por">
+<span class="lbl">Ver por</span>
+<button role="tab" data-nivel="mun">Municípios</button>
+<button role="tab" data-nivel="n3">NUTS III</button>
+<button role="tab" data-nivel="n2">NUTS II</button>
+<button role="tab" data-nivel="dist">Distritos</button>
+</div>
+
+<main class="explora">
+<div class="mapa" id="mapa">
+<svg id="svg" viewBox="0 0 469 961" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa do Continente">
+<g id="g-img"></g><g id="g-base"></g><g id="g-ctx"></g><g id="g-sub"></g><g id="g-freg"></g><g id="g-sel"></g>
+</svg>
+<div class="fundo" role="group" aria-label="Fundo do mapa"><button type="button" data-fundo="mapa" aria-pressed="true">Mapa</button><button type="button" data-fundo="sat" aria-pressed="false">Satélite</button></div>
+<div class="zooms"><button class="casa" id="casa" type="button" title="Ver o Continente todo">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Continente</button>
+<button class="zb" id="zmais" type="button" aria-label="Aproximar">+</button><button class="zb" id="zmenos" type="button" aria-label="Afastar">−</button></div>
+<div class="tip" id="tip" hidden></div>
+<p class="leg"><span class="sw"></span>Selecionado · Limites CAOP 2025, DGT<span id="leg-fundo"></span></p>
+<p class="carrega" id="carrega">A carregar limites…</p>
+</div>
+<aside class="painel" id="painel" aria-live="polite"></aside>
+</main>
+<footer class="wrap rod">
+<p>Este site não guarda dados: aponta para as fontes oficiais e lê alguns ao vivo da <a href="https://ogcapi.dgterritorio.gov.pt/collections" target="_blank" rel="noopener">OGC API da DGT</a>. Limites administrativos: CAOP 2025, DGT (CC-BY 4.0), simplificados para visualização. Projeto de estudo independente, sem ligação às entidades citadas.</p>
+</footer>
+<dialog class="ficha" id="ficha" aria-labelledby="ficha-t">
+<div class="fh"><div><span class="kick">Ficha completa · CAOP 2025</span><h2 id="ficha-t"></h2></div><button type="button" class="fx-x" id="ficha-x" aria-label="Fechar">×</button></div>
+<div class="fb" id="ficha-b"></div>
+<div class="ff"><button type="button" class="btn ghost" id="ficha-cp">Copiar tabelas</button><button type="button" class="btn ghost" id="ficha-csv">Descarregar CSV</button><span id="ficha-msg" aria-live="polite"></span></div>
+</dialog>
+
+<script src="js/nomes.js?v=28"></script>
+<script src="js/catalogo.js?v=28"></script>
+<script src="js/guia.js?v=28"></script>
+<script src="js/escalas.js?v=28"></script>
+<script src="js/pdm.js?v=28"></script>
+<script src="js/comum.js?v=28"></script>
+<script src="js/en.js?v=28"></script>
+<script src="js/i18n.js?v=28"></script>
+<script src="js/mapa.js?v=28"></script>
+</body>
+</html>

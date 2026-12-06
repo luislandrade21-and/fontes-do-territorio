@@ -94,3 +94,26 @@ img,svg{max-width:100%}
   .nav{margin-left:0;gap:16px;font-size:14px}
   .sobre{left:auto;right:-8px;transform:none}
 }
+
+/* o que recebes */
+.rec{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.rc{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:500;line-height:1;padding:5px 8px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:3px;cursor:help}
+.rc svg{color:var(--accent);flex:none}
+
+/* cantos retos em todo o site */
+*,*::before,*::after{border-radius:0!important}
+.ib{border-radius:50%!important}
+.topin .lang{margin-left:14px;height:30px;min-width:40px;padding:0 10px;background:none;border:1px solid rgba(255,255,255,.45);color:#fff;font:600 13px/1 var(--mono);letter-spacing:.04em;cursor:pointer}
+.topin .lang:hover{background:rgba(255,255,255,.12)}
+/* só cor, sem bordas: botões secundários e etiquetas */
+.btn.ghost{border:0;background:#E1EFEA}
+.btn.ghost:hover{background:#CFE4DC}
+.bloco .btn.ghost{background:#fff}
+.rc{border:0;background:#EEF2F0}
+/* aviso: não substitui os documentos oficiais */
+.rod{border-top:0}
+.rod .aviso{margin:0 0 16px;padding:14px 16px;background:#EEF2F0;color:var(--ink);font-size:13.5px;line-height:1.55}
+.rod .aviso b{font-weight:700}
+.rod .autor{margin-top:10px;font-weight:600;color:var(--ink)}
+.pg-ficha .rod{margin-top:24px}
+.pg-ficha footer.rod{padding-left:32px;padding-right:32px}

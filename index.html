@@ -9,7 +9,7 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=7">
+<link rel="stylesheet" href="css/site.css?v=28">
 <style>
 .hero{background:var(--dark);color:#fff;padding:8px 0 56px}
 .heroin{display:flex;flex-wrap:wrap;align-items:center;gap:40px}
@@ -39,18 +39,21 @@
 .niv:first-child{border-left:0;padding-left:0}
 .niv b{font-size:16px}
 .niv span{font-size:14px;color:var(--muted);line-height:1.5}
-.tipos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 32px}
-.tipo{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
-.tipo:hover b{text-decoration:underline}
-.tipo b{font-weight:600}
-.tipo span{font-family:var(--mono);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.tipos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.tipo{display:flex;flex-direction:column;gap:7px;padding:16px;background:#E6F2EE;border:1px solid #BCD9D0;border-top:4px solid var(--accent);border-radius:2px;text-decoration:none;color:var(--ink);transition:background .12s}
+.tipo:hover{background:#D6EBE4;color:var(--ink)}
+.tipo .ic{display:flex;align-items:center;justify-content:center;width:42px;height:42px;background:#fff;color:var(--accent);border:1px solid #BCD9D0}
+.tipo b{font-size:17px;line-height:1.2}
+.tipo .sb{font-size:13.5px;color:var(--muted);line-height:1.45}
+.tipo .n{margin-top:auto;font-family:var(--mono);font-size:12px;color:var(--accent-d)}
+@media (max-width:1100px){.tipos{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}}
 @media (max-width:640px){.niv{border-left:0;padding-left:0;border-bottom:1px solid var(--line)}.hero{padding-bottom:36px}.heromap{max-width:200px;margin:0 auto}}
 </style>
 </head>
 <body>
 <header class="top"><div class="topin">
 <a class="marca" href="index.html">Fontes do Território <small>Continente</small></a>
-<nav class="nav" aria-label="Principal"><a href="mapa.html">Mapa</a><a href="fontes.html">Fontes por tema</a></nav>
+<nav class="nav" aria-label="Principal"><a href="mapa.html">Mapa</a><a href="fontes.html">Fontes por tema</a><a href="quem.html">Quem gere a informação</a></nav>
 </div></header>
 
 <main>
@@ -73,7 +76,7 @@
 <b>Explorar no mapa</b><span>Clica num município ou numa região e vê os planos e os dados que existem para ele.</span></a>
 <a class="porta" href="fontes.html">
 <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" aria-hidden="true"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg>
-<b>Ver as fontes por tema</b><span>Limites, planos, uso do solo, água, riscos, cadastro… tudo organizado, com link direto.</span></a>
+<b>Ver as fontes por tema</b><span>Cinco temas, da base cartográfica à estatística: o que existe, para que serve e onde está.</span></a>
 </div>
 </div>
 </div>
@@ -88,7 +91,7 @@
 <h2 id="h-niveis">Como se organiza: cinco níveis</h2>
 <p class="sub">Cada escala tem quem a acompanha, os seus planos e os seus dados. Do país até ao lote.</p>
 <div class="niveis" id="niveis"></div>
-<p style="margin:16px 0 0"><a href="fontes.html#niveis">Ver cada nível em detalhe →</a></p>
+<p style="margin:16px 0 0"><a href="quem.html#niveis">Ver cada nível em detalhe →</a></p>
 </section>
 
 <section class="sec wrap" aria-labelledby="h-tipos">
@@ -102,15 +105,18 @@
 <p>Este site não guarda dados: aponta para as fontes oficiais e lê alguns ao vivo da <a href="https://ogcapi.dgterritorio.gov.pt/collections" target="_blank" rel="noopener">OGC API da DGT</a>. Limites administrativos: CAOP 2025, DGT (CC-BY 4.0), simplificados para visualização. Projeto de estudo independente, sem ligação às entidades citadas.</p>
 </footer>
 
-<script src="js/nomes.js?v=7"></script>
-<script src="js/catalogo.js?v=7"></script>
-<script src="js/comum.js?v=7"></script>
+<script src="js/nomes.js?v=28"></script>
+<script src="js/catalogo.js?v=28"></script>
+<script src="js/guia.js?v=28"></script>
+<script src="js/comum.js?v=28"></script>
+<script src="js/en.js?v=28"></script>
+<script src="js/i18n.js?v=28"></script>
 <script>
 (function(){
   var nv=document.getElementById('niveis');
   ESCALAS.forEach(function(e){var d=document.createElement('div');d.className='niv';d.innerHTML='<span class="kick"></span><b></b><span></span>';d.children[0].textContent=e.n+' · '+e.nome;d.children[1].textContent=e.quem;d.children[2].textContent=e.planos+'. '+e.dados+'.';nv.appendChild(d);});
   var tp=document.getElementById('tipos');
-  Object.keys(TIPOS).forEach(function(k){var n=CATALOGO.filter(function(c){return c.tipo===k}).length;var a=document.createElement('a');a.className='tipo';a.href='fontes.html#t-'+k;a.innerHTML='<b></b><span></span>';a.firstChild.textContent=TIPOS[k];a.lastChild.textContent=n+(n===1?' fonte':' fontes');tp.appendChild(a);});
+  BLOCOS.forEach(function(b){var n=FONTES.filter(function(c){return b.temas.indexOf(c.tipo)>-1}).length;var a=document.createElement('a');a.className='tipo';a.href='fontes.html#b-'+b.k;a.innerHTML='<span class="ic">'+FT.icBloco(b.k,24)+'</span><b></b><span class="sb"></span><span class="n"></span>';a.querySelector('b').textContent=b.t;a.querySelector('.sb').textContent=b.temas.map(function(k){return TIPOS[k]}).join(' · ');a.querySelector('.n').textContent=n+' fontes';tp.appendChild(a);});
   fetch('data/caop.json?v=4').then(function(r){return r.json()}).then(function(g){
     var svg=document.getElementById('mini'),NS='http://www.w3.org/2000/svg';
     g.n2.forEach(function(r){var a=document.createElementNS(NS,'a');a.setAttribute('href','mapa.html#n2='+encodeURIComponent(r.n));a.setAttribute('aria-label',r.n);
