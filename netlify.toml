@@ -19,3 +19,10 @@
   to = "https://pcgt.dgterritorio.gov.pt/:splat"
   status = 200
   force = true
+
+# Intermediário para os indicadores do OOTU (não aceita pedidos de outros sites)
+[[redirects]]
+  from = "/ootu/*"
+  to = "https://ootu.dgterritorio.gov.pt/:splat"
+  status = 200
+  force = true

@@ -307,6 +307,20 @@
     painelRegiao(s);
   }
 
+  // números do OOTU (DGT): % de solo urbano (CRUS), REN e RAN no município; pelo intermediário /ootu do Netlify
+  function ootuNumeros(M, cb) {
+    var B = "/ootu/olap/cube/", L = "%7Clocation:gg_concelhos," + M.c + "&apikey=", j = function (u) { return fetch(B + u).then(function (r) { if (!r.ok) throw r.status; return r.json(); }); };
+    Promise.all([
+      j("crus/aggregate?mode=proportion&drilldown=date%7Ccrusoccupation:nivel1&cut=indicator:2002" + L),
+      j("srup/aggregate?mode=proportion&drilldown=date%40default%7Cindicator&cut=indicator:2003;2004" + L)
+    ]).then(function (r) {
+      var o = { urb: null, ren: null, ran: null, ano: 0 }, ult = function (arr, f) { var a = (arr || []).filter(f).sort(function (x, y) { return (y["date.year"] || 0) - (x["date.year"] || 0); })[0]; return a; };
+      var u = ult(r[0], function (x) { return x["crusoccupation.nivel1"] === "Solo Urbano"; }); if (u) { o.urb = u.value_sum; o.ano = u["date.year"]; }
+      var e = ult(r[1], function (x) { return x["indicator.id"] === 2004; }); if (e) o.ren = e.value_sum;
+      var a = ult(r[1], function (x) { return x["indicator.id"] === 2003; }); if (a) o.ran = a.value_sum;
+      cb(o);
+    }).catch(function () { cb(null); });
+  }
   function avisoCurto(box) { box.appendChild(el("p", { class: "nota aviso-c" }, "Material de estudo. Não substitui os documentos oficiais em vigor nem a informação da Câmara Municipal ou da CCDR.")); }
   function painelRegiao(s) {
     var ms = munDe(s.t, s.k).sort(function (a, b) { return a.n.localeCompare(b.n, "pt"); });
@@ -604,7 +618,7 @@
   var SIGLA = { caop: ["CAOP", "Limites administrativos"], snit: ["SNIT", "Planos em vigor"], pcgt: ["PCGT", "Planos em elaboração ou revisão"], crus: ["CRUS", "Classificação do solo do PDM"],
     ren: ["REN", "Reserva Ecológica Nacional"], ran: ["RAN", "Reserva Agrícola Nacional"], srup: ["SRUP", "Todas as servidões num mapa"], cdd: ["Relevo", "Ortofotos, MDT e LiDAR"],
     imagem: ["Ortofotos", "Imagem para o QGIS"], cos: ["COS", "Uso e ocupação do solo"], classificadas: ["Natura", "Áreas protegidas e Rede Natura"], incendio: ["Incêndio", "Perigosidade de incêndio rural"],
-    censos: ["Censos", "BGRI 2021 por subsecção"], fichamun: ["INE", "Retrato estatístico 2025"] };
+    censos: ["Censos", "BGRI 2021 por subsecção"], fichamun: ["INE", "Retrato estatístico 2025"], ootu: ["OOTU", "Ficha territorial do município"] };
   function painelMunicipio(M) {
     var volta = st.pai ? { txt: (ROT[st.pai.t].split(" · ")[0]) + " " + st.pai.k, fn: function () { selecionar(st.pai, null); } } : null;
     var S = site(M.c), links = [];
@@ -663,6 +677,11 @@
       resumo("ran", "cond", "RAN", "A ler a DGT…", 1);
       resumo("cls", "amb", "Áreas protegidas e Rede Natura", "A ler a DGT…", 1);
       resumo("inc", "amb", "Perigosidade de incêndio", "A ler a DGT…", 1);
+      resumo("ootu", "plan", "Território em números", "A ler o OOTU…", 1);
+      ootuNumeros(M, function (o) { if (!o) { resumo("ootu", "plan", "Território em números", "OOTU indisponível agora", 1); return; }
+        var pc = function (v) { return v == null ? "–" : (v < 1 ? fmt(v, 1) : Math.round(v)) + "%"; }, ps = [];
+        if (o.urb != null) ps.push("<b>" + pc(o.urb) + "</b> solo urbano"); if (o.ren != null) ps.push("REN " + pc(o.ren)); if (o.ran != null) ps.push("RAN " + pc(o.ran));
+        resumo("ootu", "plan", "Território em números", ps.length ? ps.join(" · ") : "Sem dados no OOTU", !ps.length); if (RES.ootu) RES.ootu.title = "Percentagem da área do município · OOTU, DGT" + (o.ano ? ", " + o.ano : ""); });
       // corpo: menu dos capítulos ao lado, capítulo à direita
       var corpo = el("div", { class: "mcorpo" }); painel.appendChild(corpo);
       var nav = el("nav", { class: "caps mnav", "aria-label": "Capítulos" }); corpo.appendChild(nav);
@@ -736,6 +755,7 @@
     var fSnit = poe("plan", "snit", { t: "Planos em vigor em " + M.n });
     var lp = el("div", { class: "snit-w" }); var ca = el("div", { class: "carrega-l" }, "A ler os planos de " + M.n + " no SNIT…"); lp.appendChild(ca); CAP.plan.loc.appendChild(lp);
     var fPcgt = poe("plan", "pcgt", { t: "Planos em elaboração ou revisão em " + M.n, url: pcgtLink(M), acederTxt: "Ver na PCGT" });
+    poe("plan", "ootu", { t: "Ficha territorial de " + M.n + " (OOTU)", url: "https://ootu.dgterritorio.gov.pt/dashboards/territorios/municipios?location=" + M.c, acederTxt: "Abrir a ficha" });
     var lc = el("div", { class: "pcgt-w" }); CAP.plan.loc.appendChild(lc);
     nac("plan", ["aru", "dre"]);
     var fCrus = poe("uso", "crus", { t: "Uso previsto pelo PDM: classificação do solo (CRUS)", baixar: [{ txt: "Recorte", fn: function (b) { baixar("crus", { dtcc: M.c }, "crus_" + M.c + "_" + slug(M.n), b); } }], api: q("crus", { f: "json", dtcc: M.c }) });
